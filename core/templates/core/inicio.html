@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+{% block titulo %}Inicio · {% endblock %}
+{% block contenido %}
+<div class="mb-3">
+  <h4 class="mb-1">Hola, {{ user.first_name|default:user.username }}</h4>
+  <p class="text-secondary mb-0">{{ rol }} · {% now "l j \d\e F \d\e Y" %}</p>
+</div>
+<div class="row g-3 mb-4">
+  {% for etiqueta, n, v in tarjetas %}
+  <div class="col-6 col-xl-3"><div class="card h-100 cc-kpi">
+    {% if v %}<a class="stretched-link" href="{% url v %}" aria-label="Ir a {{ etiqueta }}"></a>{% endif %}
+    <div class="card-body"><div class="small text-secondary">{{ etiqueta }}</div><div class="cc-valor">{{ n }}</div></div>
+  </div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  {% if rol == "Profesor" %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h6>Mis talleres</h6>
+    {% for t in mis_talleres %}
+      <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+        <div><div>{{ t.nombre }}</div><div class="small text-secondary">{{ t.horario }} · {{ t.inscritos }} alumno{{ t.inscritos|pluralize }}</div></div>
+        {% if t.inscritos %}<a class="btn btn-sm btn-primary" href="{% url 'asistencia' %}?t={{ t.pk }}">Pasar lista</a>{% endif %}
+      </div>
+    {% empty %}<p class="text-secondary small mb-0">Aún no tienes talleres asignados. Pide a Coordinación que te asigne como docente.</p>{% endfor %}
+  </div></div></div>
+  {% endif %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h6>Talleres por llenarse</h6>
+    {% for t in casi_llenos %}
+      <div class="d-flex justify-content-between py-2 border-bottom"><span>{{ t.nombre }}</span>
+        <span class="badge text-bg-{% if t.cupos == 0 %}danger{% else %}warning{% endif %}">{% if t.cupos == 0 %}Lleno{% else %}{{ t.cupos }} cupo{{ t.cupos|pluralize }}{% endif %}</span></div>
+    {% empty %}<p class="text-secondary small mb-0">Todos los talleres activos tienen vacantes.</p>{% endfor %}
+  </div></div></div>
+  {% if pendientes %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h6>Solicitudes pendientes</h6>
+    {% for s in pendientes %}
+      <div class="py-2 border-bottom small"><strong>{{ s.tipo }}</strong> · {{ s.participante.nombres }}{% if s.taller %} · {{ s.taller.nombre }}{% endif %}<div class="text-secondary">{{ s.detalle }}</div></div>
+    {% endfor %}
+    <a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'atencion' %}?estado=pendientes">Ver todas</a>
+  </div></div></div>
+  {% endif %}
+  {% if recientes %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h6>Últimas inscripciones</h6>
+    {% for i in recientes %}
+      <div class="d-flex justify-content-between gap-2 py-2 border-bottom small"><span>{{ i.participante.nombres }} → {{ i.taller.nombre }}</span><span class="text-secondary text-nowrap">{{ i.fecha|date:"d/m/Y" }}</span></div>
+    {% endfor %}
+  </div></div></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block titulo %}Talleres · {% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h4 class="mb-0">{% if rol == "Profesor" %}Mis talleres{% else %}Talleres{% endif %}</h4>
+  {% if editar %}<a class="btn btn-primary ms-auto" href="{% url 'taller_nuevo' %}">Nuevo taller</a>{% endif %}
+</div>
+<form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search">
+  <select class="form-select w-auto" name="c" aria-label="Categoría" data-autoenviar>
+    <option value="">Todas las categorías</option>
+    {% for x in categorias %}<option value="{{ x.pk }}" {% if c == x.pk|stringformat:"d" %}selected{% endif %}>{{ x.nombre }}</option>{% endfor %}
+  </select>
+  <select class="form-select w-auto" name="e" aria-label="Estado" data-autoenviar>
+    <option value="">Todos los estados</option>
+    {% for v, etiqueta in estados %}<option value="{{ v }}" {% if e == v %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+  </select>
+  <input name="q" class="form-control w-auto" placeholder="Nombre, profesor u horario…" value="{{ q }}" aria-label="Buscar">
+  <button class="btn btn-outline-secondary">Buscar</button>
+  {% if q or c or e %}<a class="btn btn-link" href="{% url 'talleres' %}">Limpiar</a>{% endif %}
+</form>
+<div class="row g-3">
+  {% for t in talleres %}
+  <div class="col-md-6 col-xl-4"><div class="card h-100 cc-taller" style="--cc-cat:{{ t.categoria.color }}"><div class="card-body">
+    <div class="d-flex justify-content-between gap-2"><h6 class="mb-1">{{ t.nombre }}</h6><span class="badge text-bg-{{ t.estado_info.1 }} align-self-start">{{ t.estado_info.0 }}</span></div>
+    <div class="small text-secondary">{{ t.categoria.nombre }} · {{ t.profesor }} · {{ t.horario }}</div>
+    {% if editar and not t.docente %}<div class="small text-warning-emphasis mt-1">Sin docente asignado para pasar lista</div>{% endif %}
+    <div class="progress my-2" role="progressbar" aria-label="Ocupación" aria-valuenow="{{ t.porcentaje }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar {% if t.cupos <= 2 %}bg-warning{% endif %}" style="width:{{ t.porcentaje }}%"></div></div>
+    <div class="small">{{ t.inscritos }} inscrito{{ t.inscritos|pluralize }} · {{ t.cupos }} cupo{{ t.cupos|pluralize }} libre{{ t.cupos|pluralize }} de {{ t.capacidad }}</div>
+  </div>
+  {% if editar %}<div class="card-footer bg-transparent"><a class="btn btn-sm btn-outline-secondary" href="{% url 'taller_editar' t.pk %}">Editar</a></div>{% endif %}
+  </div></div>
+  {% empty %}<div class="col-12 text-secondary p-4 text-center">{% if rol == "Profesor" %}Aún no tienes talleres asignados.{% else %}No hay talleres con ese filtro.{% endif %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

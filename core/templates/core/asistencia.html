@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block titulo %}Asistencia · {% endblock %}
+{% block contenido %}
+<h4 class="mb-3">Asistencia</h4>
+{% if not ts %}
+<div class="text-secondary p-4 text-center">{% if es_profesor %}No tienes talleres asignados con alumnos inscritos. Pide a Coordinación que te asigne como docente.{% else %}Aún no hay talleres con inscritos.{% endif %}</div>
+{% else %}
+<form method="get" class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+  <select class="form-select w-auto" name="t" aria-label="Taller" data-autoenviar>{% for t in ts %}<option value="{{ t.pk }}" {% if t == taller %}selected{% endif %}>{{ t.nombre }}</option>{% endfor %}</select>
+  <input type="date" class="form-control w-auto" name="f" aria-label="Fecha de la sesión" value="{{ fecha|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}" data-autoenviar>
+  <span class="small text-secondary">{{ taller.horario }} · {{ sesiones }} {% if sesiones == 1 %}sesión registrada{% else %}sesiones registradas{% endif %}</span>
+  {% if guardada %}<span class="badge text-bg-info">Ya registrada para esta fecha</span>{% endif %}
+  <a class="btn btn-sm btn-outline-secondary ms-auto" href="?t={{ taller.pk }}&amp;exportar=csv">Exportar CSV</a>
+</form>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="t" value="{{ taller.pk }}"><input type="hidden" name="f" value="{{ fecha|date:'Y-m-d' }}">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <span class="small text-secondary">Alerta roja desde {{ umbral }} falta{{ umbral|pluralize }}.</span>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-secondary" data-marcar="presente" data-valor="1">Todos presentes</button>
+      <button type="button" class="btn btn-outline-secondary" data-marcar="presente" data-valor="0">Ninguno</button>
+      <button class="btn btn-primary">{% if guardada %}Actualizar{% else %}Guardar{% endif %} asistencia</button>
+    </div>
+  </div>
+  <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Alumno</th><th>Presente</th><th>Asistencias</th><th>Alertas</th></tr></thead>
+    <tbody>{% for r in filas %}<tr>
+      <td><label for="pr{{ r.p.pk }}">{{ r.p.nombres }}</label></td>
+      <td><input type="checkbox" class="form-check-input" id="pr{{ r.p.pk }}" name="presente" value="{{ r.p.pk }}" {% if r.marcado %}checked{% endif %}></td>
+      <td>{{ r.pr }} de {{ r.total }}{% if r.total %} ({{ r.pc }}%){% endif %}</td>
+      <td>{% if r.frecuente %}<span class="badge text-bg-success">Frecuente</span>{% endif %}
+          {% if r.nivel %}<span class="badge text-bg-{{ r.nivel }}">{{ r.faltas }} falta{{ r.faltas|pluralize }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</form>
+{% endif %}
+{% endblock %}

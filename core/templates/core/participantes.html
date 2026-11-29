@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block titulo %}Participantes · {% endblock %}
+{% block contenido %}
+<h4 class="mb-3">Participantes</h4>
+<details class="card mb-3" {% if form.errors %}open{% endif %}>
+  <summary class="card-header bg-transparent fw-semibold">Registrar participante</summary>
+  <div class="card-body">
+    <form method="post" class="row g-2" novalidate>{% csrf_token %}
+      {% include "core/_campos.html" with clase="col-md-4" %}
+      <div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary">Registrar</button></div>
+    </form>
+  </div>
+</details>
+<form method="get" class="d-flex flex-wrap gap-2 mb-2" role="search">
+  <select name="estado" class="form-select w-auto" aria-label="Estado" data-autoenviar>
+    <option value="activos" {% if estado == "activos" %}selected{% endif %}>Activos</option>
+    <option value="baja" {% if estado == "baja" %}selected{% endif %}>Dados de baja</option>
+    <option value="todos" {% if estado == "todos" %}selected{% endif %}>Todos</option>
+  </select>
+  <input name="q" class="form-control w-auto" placeholder="Nombre, correo o teléfono…" value="{{ q }}" aria-label="Buscar">
+  <button class="btn btn-outline-secondary">Buscar</button>
+  {% if q %}<a class="btn btn-link" href="{% url 'participantes' %}">Limpiar</a>{% endif %}
+  <a class="btn btn-outline-secondary ms-auto" href="?exportar=csv&amp;estado={{ estado|urlencode }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Exportar CSV</a>
+</form>
+<div class="small text-secondary mb-2">{{ pagina.paginator.count }} participante{{ pagina.paginator.count|pluralize }}</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Nombre</th><th>Edad</th><th>Teléfono</th><th>Correo</th><th>Matrícula</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+  <tbody>
+  {% for p in pagina %}
+  <tr><td><a href="{% url 'participante_historial' p.pk %}">{{ p.nombres }}</a>{% if not p.activo %} <span class="badge text-bg-secondary">Baja</span>{% endif %}</td>
+    <td>{{ p.edad }}</td><td class="text-nowrap">{{ p.telefono }}</td><td>{{ p.correo }}</td>
+    <td>{% if p.n %}<span class="badge text-bg-success">{{ p.n }} taller{{ p.n|pluralize:"es" }}</span>{% else %}<span class="badge text-bg-secondary">Sin matrícula</span>{% endif %}</td>
+    <td class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'participante_historial' p.pk %}">Ficha</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'participante_editar' p.pk %}">Editar</a>
+    </td></tr>
+  {% empty %}<tr><td colspan="6" class="text-secondary p-4 text-center">Sin registros</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% include "core/_paginacion.html" %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% block titulo %}Reportes · {% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3"><h4 class="mb-0">Reportes</h4>
+  <a class="btn btn-sm btn-outline-secondary ms-auto" href="?exportar=csv">Exportar CSV</a>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-imprimir>Imprimir</button></div>
+<p class="cc-solo-print small">{{ cfg.nombre }} · Reporte generado el {% now "d/m/Y H:i" %}</p>
+<div class="row g-3 mb-3">{% for etiqueta, n in kpis %}<div class="col-6 col-md-4 col-xl-2"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">{{ etiqueta }}</div><div class="cc-valor">{{ n }}</div></div></div></div>{% endfor %}</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-body"><h6>Inscritos y capacidad por taller</h6><canvas id="graficoTalleres" height="170" aria-label="Gráfico de inscritos por taller" role="img"></canvas></div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-body"><h6>Inscritos por categoría</h6><canvas id="graficoCategorias" height="230" aria-label="Gráfico por categoría" role="img"></canvas></div></div></div>
+  <div class="col-12"><div class="card"><div class="card-body"><h6>Matrículas por mes</h6><canvas id="graficoMeses" height="80" aria-label="Gráfico de matrículas por mes" role="img"></canvas></div></div></div>
+</div>
+<h6>Ocupación por taller</h6>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Taller</th><th>Categoría</th><th>Inscritos</th><th>Cupos libres</th><th>Ocupación</th><th>Estado</th></tr></thead>
+  <tbody>{% for t in top %}<tr><td>{{ t.nombre }}</td><td><span class="cc-punto" style="--cc-cat:{{ t.categoria.color }}"></span> {{ t.categoria.nombre }}</td><td>{{ t.inscritos }} / {{ t.capacidad }}</td><td>{{ t.cupos }}</td>
+    <td><div class="progress" role="progressbar" aria-label="Ocupación" aria-valuenow="{{ t.porcentaje }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:{{ t.porcentaje }}%"></div></div><span class="small text-secondary">{{ t.porcentaje }}%</span></td>
+    <td><span class="badge text-bg-{{ t.estado_info.1 }}">{{ t.estado_info.0 }}</span></td></tr>{% endfor %}</tbody>
+</table></div></div>
+{{ datos|json_script:"datos-reporte" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% load static %}<script src="{% static 'core/js/reportes.js' %}"></script>
+{% endblock %}

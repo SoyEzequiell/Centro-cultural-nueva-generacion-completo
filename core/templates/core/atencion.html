@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% block titulo %}Atención · {% endblock %}
+{% block contenido %}
+<h4 class="mb-3">Atención de solicitudes</h4>
+<div class="card mb-3"><div class="card-body">
+  <form method="post" class="row g-2" novalidate>{% csrf_token %}
+    {% include "core/_campos.html" with clase="col-md-3" %}
+    <div class="col-12"><button class="btn btn-primary">Registrar solicitud</button></div>
+  </form>
+</div></div>
+<ul class="nav nav-tabs">
+  <li class="nav-item"><a class="nav-link {% if not estado %}active{% endif %}" href="{% url 'atencion' %}">Todas</a></li>
+  <li class="nav-item"><a class="nav-link {% if estado == 'pendientes' %}active{% endif %}" href="?estado=pendientes">Pendientes <span class="badge text-bg-warning">{{ n_pendientes }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {% if estado == 'atendidas' %}active{% endif %}" href="?estado=atendidas">Atendidas</a></li>
+</ul>
+<div class="card rounded-top-0 border-top-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Fecha</th><th>Participante</th><th>Tipo</th><th>Taller</th><th>Detalle</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+  <tbody>{% for s in solicitudes %}<tr>
+    <td class="text-nowrap">{{ s.fecha|date:"d/m/Y" }}</td><td>{{ s.participante.nombres }}</td><td>{{ s.tipo }}</td><td>{{ s.taller.nombre|default:"—" }}</td><td>{{ s.detalle }}</td>
+    <td><span class="badge text-bg-{% if s.atendida %}success{% else %}warning{% endif %}">{% if s.atendida %}Atendida{% else %}Pendiente{% endif %}</span>
+      {% if s.atendida and s.atendida_por %}<div class="small text-secondary text-nowrap">{{ s.atendida_por.username }} · {{ s.fecha_atencion|date:"d/m H:i" }}</div>{% endif %}</td>
+    <td class="text-end"><form method="post" action="{% url 'atender' s.pk %}" {% if not s.atendida and s.tipo.libera_cupo and s.taller %}data-confirmar="Al atender, {{ s.participante.nombres }} se retirará de «{{ s.taller.nombre }}» y se liberará el cupo. ¿Continuar?"{% endif %}>{% csrf_token %}
+      <input type="hidden" name="estado" value="{{ estado }}"><button class="btn btn-sm btn-outline-secondary text-nowrap">{% if s.atendida %}Reabrir{% else %}Marcar atendida{% endif %}</button></form></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-secondary p-4 text-center">Sin solicitudes</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

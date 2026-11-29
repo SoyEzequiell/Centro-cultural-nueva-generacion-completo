@@ -1,0 +1,9 @@
+{% autoescape off %}Hola {{ user.get_short_name|default:user.get_username }}:
+
+Recibimos una solicitud para restablecer tu contraseña en {{ centro }}.
+Usuario: {{ user.get_username }}
+
+Abre este enlace (válido por 2 horas) para crear una nueva:
+{{ protocol }}://{{ domain }}{% url "password_reset_confirm" uidb64=uid token=token %}
+
+Si no lo pediste, ignora este mensaje: tu contraseña no cambiará.{% endautoescape %}

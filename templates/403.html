@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}
+{% block titulo %}Acceso denegado · {% endblock %}
+{% block contenido %}
+<div class="text-center py-5"><div class="display-5 fw-semibold mb-2">403</div>
+  <p class="lead">Tu rol no tiene acceso a esta sección.</p>
+  <a class="btn btn-primary" href="{% url 'inicio' %}">Volver al inicio</a></div>
+{% endblock %}

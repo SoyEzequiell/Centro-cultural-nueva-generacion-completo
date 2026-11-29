@@ -1,0 +1,84 @@
+/* =====================================================================
+   Centro Cultural · estilos
+   Los colores de marca llegan como variables desde /gestion/ (base.html):
+   --cc-primario, --cc-primario-rgb, --cc-primario-hover, --cc-acento ...
+   ===================================================================== */
+:root{
+  --cc-verde:#178736;--cc-morado:#8E33A4;--cc-naranja:#FC8B00;
+  --cc-page:#f4f6fa;--cc-surface:#fff;--cc-radio:12px;
+  --cc-brand:var(--cc-primario);--cc-brand-h:var(--cc-primario-hover);
+  --bs-primary:var(--cc-primario);--bs-primary-rgb:var(--cc-primario-rgb);
+  --bs-link-color:var(--cc-acento);--bs-link-color-rgb:var(--cc-acento-rgb);
+  --bs-link-hover-color:var(--cc-primario-hover);
+}
+[data-bs-theme=dark]{
+  --cc-page:#0b1220;--cc-surface:#14203a;
+  --cc-brand:var(--cc-primario-oscuro);--cc-brand-h:var(--cc-primario-oscuro-hover);
+  --bs-body-bg:#0b1220;--bs-body-color:#e6e9ef;--bs-border-color:#26334f;
+  --bs-primary:var(--cc-primario-oscuro);--bs-primary-rgb:var(--cc-primario-oscuro-rgb);
+  --bs-link-color:#8cc2f5;--bs-link-hover-color:#b5d8f9;
+}
+body{background:var(--cc-page)}
+
+/* --- estructura --- */
+.cc-header{background:var(--cc-primario);border-bottom:4px solid;
+  border-image:linear-gradient(90deg,var(--cc-acento),var(--cc-morado),var(--cc-naranja),var(--cc-verde)) 1}
+[data-bs-theme=dark] .cc-header{background:#071326}
+.cc-header .navbar-brand img{width:38px;height:38px;object-fit:contain}
+.cc-shell{min-height:calc(100vh - 66px)}
+.cc-nav{background:var(--cc-surface)}
+.cc-login{max-width:400px}
+.cc-form{max-width:760px}
+.cc-estrecho{max-width:520px}
+.cc-logo-login{max-width:140px;max-height:120px;object-fit:contain}
+
+/* --- componentes --- */
+.card{background:var(--cc-surface);border-color:var(--bs-border-color);border-radius:var(--cc-radio)}
+.btn-primary{--bs-btn-color:#fff;--bs-btn-bg:var(--cc-brand);--bs-btn-border-color:var(--cc-brand);
+  --bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--cc-brand-h);--bs-btn-hover-border-color:var(--cc-brand-h);
+  --bs-btn-active-color:#fff;--bs-btn-active-bg:var(--cc-brand-h);--bs-btn-active-border-color:var(--cc-brand-h);
+  --bs-btn-disabled-bg:var(--cc-brand);--bs-btn-disabled-border-color:var(--cc-brand)}
+.nav-pills{--bs-nav-pills-link-active-bg:var(--cc-brand)}
+.nav-pills .nav-link:not(.active){color:var(--bs-body-color)}
+.nav-pills .nav-link:not(.active):hover{background:var(--bs-tertiary-bg)}
+.nav-tabs .nav-link{color:var(--bs-body-color)}
+.nav-tabs .nav-link.active{background:var(--cc-surface)}
+.table{--bs-table-bg:transparent}
+.table th{font-weight:500;color:var(--bs-secondary-color);font-size:.85rem}
+.progress{height:8px}
+.progress-bar{background-color:var(--cc-brand)}
+.progress-bar.bg-warning{background-color:var(--cc-naranja)!important}
+.cc-kpi{position:relative;transition:transform .12s ease,box-shadow .12s ease}
+.cc-kpi:has(.stretched-link):hover{transform:translateY(-2px);box-shadow:0 .35rem 1rem rgba(var(--cc-primario-rgb),.15)}
+.cc-kpi .cc-valor{font-size:1.75rem;font-weight:600;line-height:1.2}
+.cc-taller{border-top:4px solid var(--cc-cat,var(--cc-brand))}
+.cc-punto{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;background:var(--cc-cat,var(--cc-brand));vertical-align:middle}
+.cc-swatch{width:2.25rem;height:2.25rem;border-radius:8px;border:1px solid var(--bs-border-color)}
+.cc-preview{border-radius:var(--cc-radio);overflow:hidden;border:1px solid var(--bs-border-color)}
+.cc-preview-header{background:var(--prev-primario,var(--cc-primario));color:#fff;padding:.75rem 1rem;
+  border-bottom:4px solid var(--prev-acento,var(--cc-acento))}
+.cc-preview-header img{width:32px;height:32px;object-fit:contain}
+.cc-preview .btn-prev{background:var(--prev-primario,var(--cc-primario));color:#fff}
+.cc-preview a{color:var(--prev-acento,var(--cc-acento))}
+.cc-input-clave{width:160px}
+
+/* --- logos según tema --- */
+.cc-logo-oscuro{display:none}
+[data-bs-theme=dark] .cc-logo-claro{display:none}
+[data-bs-theme=dark] .cc-logo-oscuro{display:inline}
+
+/* --- adaptable --- */
+@media (max-width:991.98px){
+  .cc-nav{border-bottom:1px solid var(--bs-border-color)}
+  .cc-nav .nav{flex-wrap:nowrap;overflow-x:auto}
+}
+
+/* --- impresión limpia --- */
+@media print{
+  .cc-header,.cc-nav,.btn,.toast-container,.nav-tabs,.cc-no-print,form[method=get]{display:none!important}
+  main{width:100%!important;padding:0!important}
+  body{background:#fff}
+  .card{border:0;box-shadow:none}
+  .cc-solo-print{display:block!important}
+}
+.cc-solo-print{display:none}

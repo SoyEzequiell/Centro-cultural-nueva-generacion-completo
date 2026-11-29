@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}{% load static %}
+{% block titulo %}Marca · Gestión · {% endblock %}
+{% block contenido %}
+{% include "gestion/_tabs.html" %}
+<div class="row g-3">
+  <div class="col-xl-7"><div class="card"><div class="card-body">
+    <form method="post" enctype="multipart/form-data" class="row g-3" novalidate id="formMarca">{% csrf_token %}
+      {% include "core/_campos.html" %}
+      <div class="col-12"><button class="btn btn-primary">Guardar cambios</button></div>
+    </form>
+  </div></div></div>
+  <div class="col-xl-5">
+    <div class="card"><div class="card-body">
+      <h6>Vista previa</h6>
+      <p class="small text-secondary">Se actualiza mientras editas. Los cambios se aplican al guardar.</p>
+      <div class="cc-preview" id="preview">
+        <div class="cc-preview-header d-flex align-items-center gap-2">
+          <img src="{% if cfg.logo_oscuro %}{{ cfg.logo_oscuro.url }}{% else %}{% static 'core/img/logo-oscuro.png' %}{% endif %}" alt="">
+          <div><div class="fw-semibold" id="prevNombre">{{ cfg.nombre }}</div><div class="small opacity-75" id="prevSub">{{ cfg.subtitulo }}</div></div>
+        </div>
+        <div class="p-3">
+          <p class="small mb-2" id="prevEslogan">{{ cfg.eslogan }}</p>
+          <button type="button" class="btn btn-sm btn-prev">Botón principal</button>
+          <a href="#preview" class="small ms-2">Enlace de ejemplo</a>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'gestion/js/marca.js' %}"></script>{% endblock %}

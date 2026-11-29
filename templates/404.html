@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}
+{% block titulo %}No encontrado · {% endblock %}
+{% block contenido %}
+<div class="text-center py-5"><div class="display-5 fw-semibold mb-2">404</div>
+  <p class="lead">La página o el registro que buscas no existe.</p>
+  <a class="btn btn-primary" href="{% url 'inicio' %}">Volver al inicio</a></div>
+{% endblock %}

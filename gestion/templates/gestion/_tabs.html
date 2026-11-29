@@ -1,0 +1,11 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <h4 class="mb-0">Gestión del centro</h4>
+  <span class="small text-secondary">Personaliza la aplicación sin programar.</span>
+</div>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {% if seccion == 'marca' %}active{% endif %}" href="{% url 'gestion_marca' %}">Marca</a></li>
+  <li class="nav-item"><a class="nav-link {% if seccion == 'catalogos' %}active{% endif %}" href="{% url 'gestion_catalogos' %}">Catálogos</a></li>
+  <li class="nav-item"><a class="nav-link {% if seccion == 'reglas' %}active{% endif %}" href="{% url 'gestion_reglas' %}">Reglas</a></li>
+  <li class="nav-item"><a class="nav-link {% if seccion == 'usuarios' %}active{% endif %}" href="{% url 'gestion_usuarios' %}">Usuarios</a></li>
+  <li class="nav-item"><a class="nav-link {% if seccion == 'accesos' %}active{% endif %}" href="{% url 'gestion_accesos' %}">Accesos</a></li>
+</ul>

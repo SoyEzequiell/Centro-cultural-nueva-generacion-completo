@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block contenido %}
+{% if seccion %}{% include "gestion/_tabs.html" %}{% endif %}
+<h4 class="mb-3">{{ titulo }}</h4>
+<div class="card cc-form"><div class="card-body">
+  <form method="post" class="row g-3" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "core/_campos.html" %}
+    <div class="col-12 d-flex flex-wrap gap-2">
+      <button class="btn btn-primary">Guardar</button>
+      <a class="btn btn-outline-secondary" href="{{ volver }}">Cancelar</a>
+      {% if eliminar %}<button class="btn btn-outline-danger ms-auto" type="submit" form="form-eliminar">Eliminar</button>{% endif %}
+    </div>
+  </form>
+  {% if eliminar %}<form id="form-eliminar" method="post" action="{{ eliminar }}" data-confirmar="{{ aviso_eliminar }}">{% csrf_token %}</form>{% endif %}
+</div></div>
+{% endblock %}

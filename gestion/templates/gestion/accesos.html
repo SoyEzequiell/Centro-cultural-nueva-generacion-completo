@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% block titulo %}Accesos · Gestión · {% endblock %}
+{% block contenido %}
+{% include "gestion/_tabs.html" %}
+<div class="row g-3">
+  <div class="col-xl-6"><div class="card h-100"><div class="card-body">
+    <h6>Inicio de sesión con Google</h6>
+    {% if not allauth %}
+      <div class="alert alert-warning small">Falta instalar <code>django-allauth</code> (está en requirements.txt).</div>
+    {% elif not google_configurado %}
+      <div class="alert alert-info small mb-3">Google aún no está conectado. Un técnico debe definir <code>GOOGLE_CLIENT_ID</code> y <code>GOOGLE_CLIENT_SECRET</code> (ver docs/GOOGLE_OAUTH.md). URI de redirección a registrar en Google: <code>{{ callback }}</code></div>
+    {% else %}
+      <div class="alert alert-success small mb-3">Google está conectado. Solo entran correos registrados en usuarios activos.</div>
+    {% endif %}
+    <form method="post" class="row g-3" novalidate>{% csrf_token %}
+      {% include "core/_campos.html" with clase="col-12" %}
+      <div class="col-12"><button class="btn btn-primary">Guardar</button></div>
+    </form>
+    {% if vinculadas %}
+    <hr><h6>Cuentas de Google vinculadas</h6>
+    <ul class="list-unstyled small mb-0">{% for s in vinculadas %}<li class="py-1 border-bottom">{{ s.user.username }} · {{ s.extra_data.email|default:s.uid }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div></div></div>
+  <div class="col-xl-6"><div class="card h-100"><div class="card-body">
+    <h6>Intentos fallidos recientes</h6>
+    <p class="small text-secondary">Tras {{ cfg.login_intentos_max }} intentos fallidos el acceso se bloquea {{ cfg.login_bloqueo_minutos }} min (cámbialo en Reglas).</p>
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      <thead><tr><th>Fecha</th><th>Usuario</th><th>IP</th></tr></thead>
+      <tbody>{% for i in fallidos %}<tr><td class="text-nowrap">{{ i.fecha|date:"d/m/Y H:i" }}</td><td>{{ i.usuario }}</td><td class="small">{{ i.ip|default:"—" }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-secondary text-center p-3">Sin intentos fallidos</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div></div>
+</div>
+{% endblock %}

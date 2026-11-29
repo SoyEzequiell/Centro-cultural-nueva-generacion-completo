@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ p.nombres }} · {% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h4 class="mb-1">{{ p.nombres }} {% if not p.activo %}<span class="badge text-bg-secondary align-middle">Dado/a de baja</span>{% endif %}</h4>
+    <div class="small text-secondary">{{ p.edad }} años · {{ p.telefono }} · {{ p.correo }}<br>Emergencia: {{ p.emergencia }}</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 cc-no-print">
+    <a class="btn btn-outline-secondary" href="{% url 'participante_editar' p.pk %}">Editar datos</a>
+    <form method="post" action="{% url 'participante_estado' p.pk %}" {% if p.activo %}data-confirmar="¿Dar de baja a {{ p.nombres }}? Se retirará de sus talleres activos (liberando cupos) y se conservará su historial."{% endif %}>{% csrf_token %}
+      <button class="btn {% if p.activo %}btn-outline-warning{% else %}btn-outline-success{% endif %}">{% if p.activo %}Dar de baja{% else %}Reactivar{% endif %}</button></form>
+    {% if es_admin %}<form method="post" action="{% url 'participante_eliminar' p.pk %}" data-confirmar="¿Eliminar DEFINITIVAMENTE a {{ p.nombres }} con todo su historial? No se puede deshacer.">{% csrf_token %}<button class="btn btn-outline-danger">Eliminar</button></form>{% endif %}
+    <button type="button" class="btn btn-outline-secondary" data-imprimir>Imprimir</button>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card cc-kpi"><div class="card-body"><div class="small text-secondary">Talleres</div><div class="cc-valor">{{ filas|length }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card cc-kpi"><div class="card-body"><div class="small text-secondary">Asistencia global</div><div class="cc-valor">{% if pc_global is not None %}{{ pc_global }}%{% else %}—{% endif %}</div></div></div></div>
+</div>
+<h6>Talleres</h6>
+<div class="card mb-3"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Taller</th><th>Horario</th><th>Inscrito</th><th>Asistencia</th><th>Estado</th></tr></thead>
+  <tbody>{% for r in filas %}<tr><td><span class="cc-punto" style="--cc-cat:{{ r.i.taller.categoria.color }}"></span> {{ r.i.taller.nombre }}</td><td>{{ r.i.taller.horario }}</td><td>{{ r.i.fecha|date:"d/m/Y" }}</td>
+    <td>{% if r.total %}{{ r.pr }} de {{ r.total }} ({{ r.pc }}%){% else %}—{% endif %}</td>
+    <td><span class="badge text-bg-{{ r.i.taller.estado_info.1 }}">{{ r.i.taller.estado_info.0 }}</span></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-secondary p-4 text-center">No cursa talleres actualmente.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<h6>Solicitudes</h6>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Fecha</th><th>Tipo</th><th>Taller</th><th>Detalle</th><th>Estado</th></tr></thead>
+  <tbody>{% for s in solicitudes %}<tr><td>{{ s.fecha|date:"d/m/Y" }}</td><td>{{ s.tipo }}</td><td>{{ s.taller.nombre|default:"—" }}</td><td>{{ s.detalle }}</td>
+    <td><span class="badge text-bg-{% if s.atendida %}success{% else %}warning{% endif %}">{% if s.atendida %}Atendida{% else %}Pendiente{% endif %}</span></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-secondary p-4 text-center">Sin solicitudes.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<a class="btn btn-outline-secondary mt-3 cc-no-print" href="{% url 'participantes' %}">Volver</a>
+{% endblock %}

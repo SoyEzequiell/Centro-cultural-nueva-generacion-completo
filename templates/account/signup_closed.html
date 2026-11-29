@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+{% block contenido %}
+<div class="card mx-auto mt-4 cc-login"><div class="card-body p-4">
+  <h5>No se pudo iniciar sesión con Google</h5>
+  <p class="small">{% block mensaje %}Tu correo debe estar registrado por Administración en un usuario activo. También puedes entrar con tu usuario y contraseña.{% endblock %}</p>
+  <a class="btn btn-primary" href="{% url 'login' %}">Volver al inicio de sesión</a>
+</div></div>
+{% endblock %}
