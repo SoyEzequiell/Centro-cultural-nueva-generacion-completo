@@ -1,38 +1,5 @@
-# Entornos virtuales
-venv/
-.venv/
-env/
-ENV/
-
-# Python
+﻿venv/
 __pycache__/
 *.py[cod]
-*.egg-info/
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Secretos y configuración local
-.env
-.env.*
-!.env.example
-
-# Base de datos local y archivos subidos
 db.sqlite3
-*.sqlite3
-*.sqlite3-journal
-media/
-
-# Archivos generados por collectstatic
-staticfiles/
-
-# Logs
-*.log
-
-# Editores y sistema operativo
-.vscode/
-.idea/
-*.swp
-.DS_Store
-Thumbs.db
-desktop.ini
+.env
