@@ -13,15 +13,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilidades
 def _cargar_env(ruta: Path) -> None:
-    """Carga KEY=VALOR de un .env sin pisar variables ya definidas."""
+    """Carga KEY=VALOR de un .env sin pisar variables ya definidas en el sistema.
+
+    Si una clave aparece varias veces en el archivo, gana la última (como en python-dotenv).
+    """
     if not ruta.exists():
         return
-    for linea in ruta.read_text(encoding="utf-8").splitlines():
+    valores = {}
+    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
         linea = linea.strip()
         if not linea or linea.startswith("#") or "=" not in linea:
             continue
         clave, valor = linea.split("=", 1)
-        os.environ.setdefault(clave.strip(), valor.strip().strip('"').strip("'"))
+        valores[clave.strip()] = valor.strip().strip('"').strip("'")
+    for clave, valor in valores.items():
+        os.environ.setdefault(clave, valor)
 
 
 def env_bool(nombre: str, defecto: bool = False) -> bool:

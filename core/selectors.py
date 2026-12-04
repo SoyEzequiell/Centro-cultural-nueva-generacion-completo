@@ -54,7 +54,7 @@ def panel(user, vistas: list[str]) -> dict:
 
 # ------------------------------------------------------------------ participantes
 def buscar_participantes(q="", estado="activos"):
-    qs = Participante.objects.annotate(n=Count("inscripciones"))
+    qs = Participante.objects.annotate(n=Count("inscripciones")).order_by("nombres", "id")
     if estado == "activos":
         qs = qs.filter(activo=True)
     elif estado == "baja":
