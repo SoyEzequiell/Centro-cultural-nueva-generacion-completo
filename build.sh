@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Script de build para Render (Build Command: ./build.sh)
+# Build para Render. Build Command recomendado:  bash build.sh
 set -o errexit
 
+pip install --upgrade pip
 pip install -r requirements.txt
 python manage.py collectstatic --noinput
 python manage.py migrate --noinput
