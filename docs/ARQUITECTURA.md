@@ -36,7 +36,7 @@ gestion/                panel autogestionable /gestion/
   services.py           usuarios: crear, rol, activar, clave — nunca sin admin activo
 core/                   negocio del centro
   models.py             Categoria, TipoSolicitud, Taller, Participante, Inscripcion, Asistencia, Solicitud
-  services/             inscripciones, asistencia, atencion, participantes, talleres
+  services/             inscripciones, asistencia, atencion, participantes
   selectors.py          panel, búsquedas, historial, resumen de asistencia, reportes
   exports.py            CSV seguro (anti inyección de fórmulas)
   views/                un módulo por pantalla
@@ -51,13 +51,31 @@ templates/              403, 404, 500 y pantallas de allauth sobrescritas
 - `Taller(nombre, categoria→, profesor, horario, capacidad, estado, docente→User)`.
   Estado visible: **abierto/lleno** se calculan con los inscritos; **cancelado/finalizado** se guardan.
 - `Participante(…, activo)`: la baja es lógica (conserva historial).
-- `Inscripcion(participante, taller, fecha, registrada_por)` — única por (participante, taller).
+- `Inscripcion(participante, taller, fecha, estado, registrada_por, cancelada_en, cancelada_por)` —
+  puede haber varias históricas, pero solo una activa por participante y taller.
 - `Asistencia(taller, participante, fecha, presente, registrada_por)` — única por (taller, participante, fecha).
 - `Solicitud(participante, tipo→, taller, detalle, atendida, atendida_por, fecha_atencion)`.
 - `Configuracion` (gestion) e `IntentoAcceso` (cuentas).
 
 Las migraciones `core/0003–0005` convierten los antiguos textos de categoría y tipo en claves foráneas
-sin perder datos (crear catálogos → poblar → reemplazar columnas).
+sin perder datos. `core/0006` añade el estado y la auditoría de cancelación, y protege los registros
+históricos de borrados en cascada.
+
+## Acceso por rol
+
+La portada pública está en `/`; el acceso del personal está en `/login/` y, tras
+autenticarse, el usuario llega a su panel en `/panel/`. La cabecera pública no se
+comparte con el login ni con los módulos internos.
+
+| Rol | Módulos y acciones |
+|---|---|
+| Recepción | Consulta talleres/cupos y registra/consulta participantes e inscripciones. |
+| Profesor | Consulta sus talleres y padrones (sin datos de contacto ni acciones de matrícula), valida las listas y registra asistencia. |
+| Coordinación | Define y organiza los talleres, horarios y criterios de organización. |
+| Administración | Consulta los reportes de talleres, cupos y participación; no gestiona talleres ni matrículas. |
+
+El panel no concede a estos roles funciones que el Caso 06 no les asigna: Atención,
+consulta general de profesores y Gestión no aparecen en sus menús ni aceptan acceso directo.
 
 ## Reglas críticas
 
@@ -65,11 +83,11 @@ sin perder datos (crear catálogos → poblar → reemplazar columnas).
 |---|---|
 | Sin sobreventa ni duplicados: el taller se bloquea (`select_for_update`; en SQLite, transacciones `IMMEDIATE`) y los cupos se cuentan dentro de la transacción; restricción única en BD | `services/inscripciones.py`, `settings.DATABASES` |
 | No inscribir en talleres cancelados/finalizados, participantes de baja, ni pasar el máximo por participante | `services/inscripciones.py` |
-| Capacidad nunca menor que los inscritos; no borrar talleres con inscritos | `forms.TallerForm`, `services/talleres.py` |
-| Atender una solicitud que "libera cupo" retira la inscripción en la misma transacción y registra quién/cuándo | `services/atencion.py` |
+| Capacidad nunca menor que las inscripciones activas; los talleres se finalizan/cancelan y no se borran | `forms.TallerForm`, `models.py` |
+| Cancelar inscripción libera cupo, registra quién/cuándo y conserva el historial; solo las activas consumen cupo | `services/inscripciones.py` |
+| No se permite borrado de participantes, talleres, inscripciones, asistencias o solicitudes desde los paneles | `core/urls.py`, `core/admin.py`, `models.py` |
 | Asistencia: sin fechas futuras; fechas inválidas se corrigen con aviso; solo alumnos del taller | `services/asistencia.py` |
-| Profesor: solo sus talleres asignados | `selectors.talleres_visibles` |
-| Siempre queda al menos un administrador activo; nadie se quita a sí mismo el acceso | `gestion/services.py` |
+| Profesor: solo sus talleres/padrones asignados; solo Recepción puede gestionar matrículas | `selectors.talleres_visibles`, `views/inscripciones.py` |
 | Bloqueo de fuerza bruta por usuario+IP y por IP; IP de `X-Forwarded-For` solo tras proxy confiable | `cuentas/seguridad.py` |
 | CSV: celdas que empiezan por `= + - @` o caracteres de control se neutralizan con `'` | `core/exports.py` |
 | Salir solo por POST con CSRF; cookies seguras, HSTS y cabeceras en producción | `cuentas/urls.py`, `settings` |

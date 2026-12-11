@@ -1,6 +1,10 @@
+from pathlib import Path
+
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.db import models
-from django.db.models import Count, F
+from django.db.models import Count, F, Q
+from django.templatetags.static import static
 
 from .validators import color_hex
 
@@ -19,7 +23,6 @@ class Categoria(models.Model):
 
     def __str__(self):
         return self.nombre
-
 
 class TipoSolicitud(models.Model):
     nombre = models.CharField(max_length=40, unique=True)
@@ -43,7 +46,9 @@ class TipoSolicitud(models.Model):
 class TallerQuerySet(models.QuerySet):
     def con_conteo(self):
         """Anota `n_inscritos` en una sola consulta (evita N+1)."""
-        return self.annotate(n_inscritos=Count("inscripciones", distinct=True))
+        return self.annotate(
+            n_inscritos=Count("inscripciones", filter=Q(inscripciones__estado=Inscripcion.ACTIVA), distinct=True)
+        )
 
     def por_estado(self, estado: str):
         """Filtra por estado visible: abierto, lleno, cancelado o finalizado. Requiere con_conteo()."""
@@ -71,6 +76,12 @@ class Taller(models.Model):
     horario = models.CharField(max_length=60)
     capacidad = models.PositiveIntegerField(default=10)
     estado = models.CharField(max_length=12, choices=ESTADOS, blank=True, default="")
+    imagen = models.ImageField(
+        "imagen",
+        upload_to="talleres/",
+        blank=True,
+        help_text="Usa una imagen cuadrada, por ejemplo 800 × 800 px.",
+    )
     docente = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
         related_name="talleres_a_cargo", verbose_name="docente (usuario)",
@@ -87,9 +98,18 @@ class Taller(models.Model):
         return self.nombre
 
     @property
+    def imagen_publica_url(self):
+        if not self.imagen:
+            return ""
+        static_path = f"core/img/talleres/{Path(self.imagen.name).name}"
+        if finders.find(static_path):
+            return static(static_path)
+        return self.imagen.url
+
+    @property
     def inscritos(self) -> int:
         n = getattr(self, "n_inscritos", None)
-        return self.inscripciones.count() if n is None else n
+        return self.inscripciones.filter(estado=Inscripcion.ACTIVA).count() if n is None else n
 
     @property
     def cupos(self) -> int:
@@ -134,15 +154,23 @@ class Participante(models.Model):
 
 
 class Inscripcion(models.Model):
-    participante = models.ForeignKey(Participante, on_delete=models.CASCADE, related_name="inscripciones")
-    taller = models.ForeignKey(Taller, on_delete=models.CASCADE, related_name="inscripciones")
+    ACTIVA, CANCELADA = "activa", "cancelada"
+    ESTADOS = [(ACTIVA, "Activa"), (CANCELADA, "Cancelada")]
+
+    participante = models.ForeignKey(Participante, on_delete=models.PROTECT, related_name="inscripciones")
+    taller = models.ForeignKey(Taller, on_delete=models.PROTECT, related_name="inscripciones")
     fecha = models.DateField()
+    estado = models.CharField(max_length=10, choices=ESTADOS, default=ACTIVA)
     registrada_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                        on_delete=models.SET_NULL, related_name="+")
+    cancelada_en = models.DateTimeField(null=True, blank=True)
+    cancelada_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                      on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
         ordering = ["fecha", "id"]
-        constraints = [models.UniqueConstraint(fields=["participante", "taller"], name="inscripcion_unica")]
+        constraints = [models.UniqueConstraint(
+            fields=["participante", "taller"], condition=Q(estado="activa"), name="inscripcion_activa_unica")]
         verbose_name = "inscripción"
         verbose_name_plural = "inscripciones"
 
@@ -151,10 +179,14 @@ class Inscripcion(models.Model):
 
 
 class Asistencia(models.Model):
-    taller = models.ForeignKey(Taller, on_delete=models.CASCADE, related_name="asistencias")
-    participante = models.ForeignKey(Participante, on_delete=models.CASCADE, related_name="asistencias")
+    PRESENTE, TARDANZA, FALTA = "presente", "tardanza", "falta"
+    ESTADOS = [(PRESENTE, "Presente"), (TARDANZA, "Tardanza"), (FALTA, "Falta")]
+
+    taller = models.ForeignKey(Taller, on_delete=models.PROTECT, related_name="asistencias")
+    participante = models.ForeignKey(Participante, on_delete=models.PROTECT, related_name="asistencias")
     fecha = models.DateField()
     presente = models.BooleanField(default=True)
+    estado = models.CharField(max_length=10, choices=ESTADOS, default=PRESENTE)
     registrada_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                        on_delete=models.SET_NULL, related_name="+")
 
@@ -165,15 +197,32 @@ class Asistencia(models.Model):
         return f"{self.participante} · {self.taller} · {self.fecha}"
 
 
+class SesionAsistencia(models.Model):
+    taller = models.ForeignKey(Taller, on_delete=models.CASCADE, related_name="sesiones_asistencia")
+    fecha = models.DateField()
+    tema = models.CharField("tema de la clase / observación", max_length=200, blank=True)
+    registrada_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                       on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["taller", "fecha"], name="sesion_asistencia_unica")]
+        ordering = ["-fecha"]
+        verbose_name = "sesión de asistencia"
+        verbose_name_plural = "sesiones de asistencia"
+
+    def __str__(self):
+        return f"{self.taller} · {self.fecha}"
+
+
 class SolicitudQuerySet(models.QuerySet):
     def pendientes(self):
         return self.filter(atendida=False)
 
 
 class Solicitud(models.Model):
-    participante = models.ForeignKey(Participante, on_delete=models.CASCADE, related_name="solicitudes")
+    participante = models.ForeignKey(Participante, on_delete=models.PROTECT, related_name="solicitudes")
     tipo = models.ForeignKey(TipoSolicitud, on_delete=models.PROTECT, related_name="solicitudes")
-    taller = models.ForeignKey(Taller, null=True, blank=True, on_delete=models.SET_NULL)
+    taller = models.ForeignKey(Taller, null=True, blank=True, on_delete=models.PROTECT)
     detalle = models.CharField(max_length=300)
     atendida = models.BooleanField(default=False)
     fecha = models.DateField()

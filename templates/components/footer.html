@@ -1,0 +1,55 @@
+{% load static %}
+<footer class="public-footer">
+  <div class="footer-inner">
+    <div class="footer-column footer-identity">
+      <a class="footer-brand" href="{% url 'publico_inicio' %}">
+        <img src="{% static 'core/img/logo-nueva-generacion.png' %}" alt="">
+        <span><strong>Centro Cultural</strong><small>Nueva Generación</small></span>
+      </a>
+      <p>Espacio dedicado al arte, la cultura y el desarrollo del talento en nuestra comunidad.</p>
+      <nav class="social-links" aria-label="Redes sociales">
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.6.4-1 1-1Z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4c1 2 2 3 4 3v4c-2 0-3-.5-4-1v6a5 5 0 1 1-5-5h1v4h-1a1 1 0 1 0 1 1V4h4Z"/></svg>
+        </a>
+        <a href="https://wa.me/51999888777" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg>
+        </a>
+      </nav>
+    </div>
+
+    <nav class="footer-column footer-navigation" aria-label="Navegación del pie de página">
+      <h2>Explora</h2>
+      <a href="#inicio">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#talleres">Talleres</a>
+      <a href="#inscribete">Inscríbete</a>
+    </nav>
+
+    <div class="footer-column footer-visit">
+      <h2>Visítanos</h2>
+      <address>
+        Av. Nicolás Ayllón 3450, Ate<br>
+        <span>Ref. a dos cuadras de la Plaza de Armas.</span>
+      </address>
+      <p><strong>Lun. a Vie.</strong> 8:00 a. m. – 9:00 p. m.</p>
+      <p><strong>Sáb. y Dom.</strong> 10:00 a. m. – 6:00 p. m.</p>
+      <small>Inscripciones únicamente presenciales.</small>
+    </div>
+
+    <div class="footer-column footer-contact">
+      <h2>Contacto</h2>
+      <a href="https://wa.me/51999888777" target="_blank" rel="noopener noreferrer">+51 999 888 777</a>
+      <a href="mailto:informes@ccnuevageneracion.pe">informes@ccnuevageneracion.pe</a>
+    </div>
+  </div>
+
+  <div class="footer-copyright">
+    © {% now "Y" %} Centro Cultural Nueva Generación. Todos los derechos reservados.
+  </div>
+</footer>

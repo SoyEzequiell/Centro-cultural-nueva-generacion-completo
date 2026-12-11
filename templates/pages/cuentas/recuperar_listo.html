@@ -1,0 +1,8 @@
+{% extends "base_interno.html" %}
+{% block contenido %}
+<div class="card mx-auto mt-4 cc-login"><div class="card-body p-4">
+  <h5>Contraseña actualizada</h5>
+  <p class="small">Ya puedes entrar con tu nueva contraseña.</p>
+  <a class="btn btn-primary" href="{% url 'login' %}">Iniciar sesión</a>
+</div></div>
+{% endblock %}

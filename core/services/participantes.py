@@ -1,16 +1,19 @@
 from django.db import transaction
 
 from ..models import Inscripcion, Participante
+from .inscripciones import retirar
 
 
-def dar_de_baja(participante: Participante) -> int:
-    """Baja controlada: se conserva el historial, se retiran sus inscripciones en talleres
-    activos (libera cupos) y ya no puede inscribirse. Devuelve cuántas se retiraron."""
+def dar_de_baja(participante: Participante, usuario=None) -> int:
+    """Da de baja al participante y cancela sus inscripciones activas sin borrar el historial."""
     with transaction.atomic():
-        retiradas, _ = Inscripcion.objects.filter(participante=participante, taller__estado="").delete()
+        inscripciones = list(Inscripcion.objects.filter(
+            participante=participante, estado=Inscripcion.ACTIVA))
+        for inscripcion in inscripciones:
+            retirar(inscripcion_id=inscripcion.pk, usuario=usuario)
         participante.activo = False
         participante.save(update_fields=["activo"])
-    return retiradas
+    return len(inscripciones)
 
 
 def reactivar(participante: Participante) -> None:

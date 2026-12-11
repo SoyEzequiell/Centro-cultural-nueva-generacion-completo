@@ -1,0 +1,65 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Inscripciones · {% endblock %}
+{% block contenido %}
+{% if not talleres %}
+<div class="card"><div class="card-body text-secondary text-center py-5">
+  {% if es_profesor %}No tienes talleres asignados.{% else %}Primero crea un taller (Coordinación o Administración).{% endif %}
+</div></div>
+{% else %}
+  {% if not es_profesor %}
+  <div class="card mb-3 cc-no-print">
+    <div class="card-header"><h6 class="cc-card-title">Nueva inscripción</h6></div>
+    <div class="card-body">
+      <form method="post" action="{% url 'inscribir' %}" class="row g-2 align-items-end">{% csrf_token %}
+        <div class="col-md-4"><label class="form-label small mb-1" for="ip">Participante</label>
+          <select class="form-select" id="ip" name="participante" required data-searchable-select="Buscar participante por nombre o teléfono…"><option value="">Selecciona…</option>{% for p in participantes %}<option value="{{ p.pk }}" data-subtext="{{ p.telefono }}">{{ p.nombres }}</option>{% endfor %}</select></div>
+        <div class="col-md-5"><label class="form-label small mb-1" for="it">Taller</label>
+          <select class="form-select" id="it" name="taller" required><option value="">Selecciona…</option>{% for t in talleres %}<option value="{{ t.pk }}" {% if not t.abierto %}disabled{% endif %} {% if t == taller and t.abierto %}selected{% endif %}>{{ t.nombre }} — {{ t.estado_info.0 }} ({{ t.cupos }} cupo{{ t.cupos|pluralize }})</option>{% endfor %}</select></div>
+        <div class="col-md-3"><button class="btn btn-primary w-100">Inscribir</button></div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card mb-3 cc-no-print"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5 col-lg-4">
+        <label class="form-label small mb-1" for="selPadron">Padrón del taller</label>
+        <select id="selPadron" class="form-select" name="t" data-autoenviar>{% for t in talleres %}<option value="{{ t.pk }}" {% if t == taller %}selected{% endif %}>{{ t.nombre }}</option>{% endfor %}</select>
+      </div>
+      {% if taller %}
+      <div class="col-md-7 col-lg-8 d-flex flex-wrap align-items-center justify-content-between gap-2 py-1">
+        <span class="small text-secondary">{{ taller.horario }} · {{ taller.profesor }}</span>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-outline-secondary" href="?t={{ taller.pk }}&amp;exportar=csv">Exportar padrón</a>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-imprimir>Imprimir</button>
+        </div>
+      </div>
+      {% endif %}
+    </form>
+  </div></div>
+
+  {% if taller %}
+  <div class="row g-3 mb-3 cc-no-print">
+    <div class="col-6 col-md-4"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Inscritos activos</div><div class="cc-valor">{{ taller.inscritos }}</div></div></div></div>
+    <div class="col-6 col-md-4"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Cupos disponibles</div><div class="cc-valor">{{ taller.cupos }}</div></div></div></div>
+    <div class="col-12 col-md-4"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Capacidad total</div><div class="cc-valor">{{ taller.capacidad }} <span class="small text-secondary fw-normal">({{ taller.porcentaje }}%)</span></div></div></div></div>
+  </div>
+  <h5 class="cc-solo-print">Padrón · {{ taller.nombre }} · {{ taller.horario }} · {{ taller.profesor }}</h5>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h6 class="cc-card-title">Listado de participantes{% if taller %} · {{ taller.nombre }}{% endif %}</h6>
+      <span class="small text-secondary">{{ padron|length }} registro{{ padron|length|pluralize }}</span>
+    </div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>#</th><th>Participante</th>{% if not es_profesor %}<th>Teléfono</th>{% endif %}<th>Inscrito el</th>{% if not es_profesor %}<th class="cc-no-print">Registró</th><th class="cc-no-print"><span class="visually-hidden">Acciones</span></th>{% endif %}</tr></thead>
+      <tbody>{% for i in padron %}<tr><td>{{ forloop.counter }}</td><td>{{ i.participante.nombres }}</td>{% if not es_profesor %}<td class="text-nowrap">{{ i.participante.telefono }}</td>{% endif %}<td>{{ i.fecha|date:"d/m/Y" }}</td>
+        {% if not es_profesor %}<td class="small text-secondary cc-no-print">{{ i.registrada_por.username|default:"—" }}</td>
+        <td class="text-end cc-no-print"><form method="post" action="{% url 'retirar_inscripcion' i.pk %}" data-confirmar="¿Cancelar la inscripción de {{ i.participante.nombres }}? El historial se conservará y el cupo quedará libre.">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancelar inscripción</button></form></td>{% endif %}</tr>
+      {% empty %}<tr><td colspan="{% if es_profesor %}3{% else %}6{% endif %}" class="text-secondary p-4 text-center">Sin inscritos activos</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+{% endif %}
+{% endblock %}

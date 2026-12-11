@@ -13,10 +13,10 @@ urlpatterns = [
     path("clave/", RedirectView.as_view(pattern_name="mi_cuenta"), name="cambiar_clave"),
     path("recuperar/", v.Recuperar.as_view(), name="password_reset"),
     path("recuperar/enviado/", auth.PasswordResetDoneView.as_view(
-        template_name="cuentas/recuperar_enviado.html"), name="password_reset_done"),
+        template_name="pages/cuentas/recuperar_enviado.html"), name="password_reset_done"),
     path("recuperar/<uidb64>/<token>/", v.RecuperarConfirmar.as_view(), name="password_reset_confirm"),
     path("recuperar/listo/", auth.PasswordResetCompleteView.as_view(
-        template_name="cuentas/recuperar_listo.html"), name="password_reset_complete"),
+        template_name="pages/cuentas/recuperar_listo.html"), name="password_reset_complete"),
 ]
 
 if settings.ALLAUTH_INSTALADO:

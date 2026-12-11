@@ -1,0 +1,68 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Reportes · {% endblock %}
+{% block contenido %}
+<p class="cc-solo-print small">{{ cfg.nombre }} · Reporte generado el {% now "d/m/Y H:i" %}</p>
+
+<form method="get" class="card mb-3 cc-no-print"><div class="card-body">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-6 col-md-3"><label class="form-label small mb-1" for="{{ form.desde.id_for_label }}">Desde</label>{{ form.desde }}{{ form.desde.errors }}</div>
+    <div class="col-sm-6 col-md-3"><label class="form-label small mb-1" for="{{ form.hasta.id_for_label }}">Hasta</label>{{ form.hasta }}{{ form.hasta.errors }}</div>
+    <div class="col-sm-12 col-md-6 d-flex flex-wrap gap-2 align-items-center">
+      <button class="btn btn-primary">Filtrar período</button>
+      <a class="btn btn-outline-secondary" href="{% url 'reportes' %}">Limpiar</a>
+      <div class="d-flex gap-2 ms-md-auto">
+        {% if hay_datos %}<a class="btn btn-outline-secondary" href="?desde={{ desde|date:'Y-m-d' }}&amp;hasta={{ hasta|date:'Y-m-d' }}&amp;exportar=csv">Exportar CSV</a>{% endif %}
+        <button type="button" class="btn btn-outline-secondary" data-imprimir>Imprimir</button>
+      </div>
+    </div>
+    {{ form.non_field_errors }}
+  </div>
+</div></form>
+
+{% if hay_datos %}
+<div class="row g-3 mb-3">
+  {% for etiqueta, n in kpis %}
+  <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">{{ etiqueta }}</div><div class="cc-valor">{{ n }}</div></div></div></div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card h-100">
+    <div class="card-header"><h6 class="cc-card-title">Inscritos y capacidad por taller</h6></div>
+    <div class="card-body"><canvas id="graficoTalleres" height="170" aria-label="Gráfico de inscritos por taller" role="img"></canvas></div>
+  </div></div>
+  <div class="col-lg-5"><div class="card h-100">
+    <div class="card-header"><h6 class="cc-card-title">Inscritos por categoría</h6></div>
+    <div class="card-body"><canvas id="graficoCategorias" height="230" aria-label="Gráfico por categoría" role="img"></canvas></div>
+  </div></div>
+  <div class="col-12"><div class="card">
+    <div class="card-header"><h6 class="cc-card-title">Matrículas por mes</h6></div>
+    <div class="card-body"><canvas id="graficoMeses" height="80" aria-label="Gráfico de matrículas por mes" role="img"></canvas></div>
+  </div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><h6 class="cc-card-title">Talleres más solicitados y cupos disponibles</h6></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Taller</th><th>Categoría</th><th>Inscripciones del período</th><th>Activos / capacidad</th><th>Cupos libres</th><th>Ocupación</th><th>Estado</th></tr></thead>
+    <tbody>{% for t in top %}<tr><td>{{ t.nombre }}</td><td><span class="cc-punto" style="--cc-cat:{{ t.categoria.color }}"></span> {{ t.categoria.nombre }}</td><td>{{ t.inscripciones_periodo }}</td><td>{{ t.inscritos }} / {{ t.capacidad }}</td><td>{{ t.cupos }}</td>
+      <td><div class="progress" role="progressbar" aria-label="Ocupación" aria-valuenow="{{ t.porcentaje }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:{{ t.porcentaje }}%"></div></div><span class="small text-secondary">{{ t.porcentaje }}%</span></td>
+      <td><span class="cc-status cc-status--{{ t.estado_info.1 }}">{{ t.estado_info.0 }}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h6 class="cc-card-title">Asistencia y participación por taller</h6></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Taller</th><th>Sesiones</th><th>Asistencias</th><th>Inasistencias</th><th>Participantes con faltas acumuladas</th><th>Frecuentes (≥80%)</th></tr></thead>
+    <tbody>{% for r in asistencia_por_taller %}<tr><td>{{ r.taller.nombre }}</td><td>{{ r.sesiones }}</td><td>{{ r.presentes }}</td><td>{{ r.faltas }}</td><td>{{ r.con_inasistencias }}</td><td>{{ r.frecuentes }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-secondary p-4 text-center">Aún no hay asistencias registradas.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{{ datos|json_script:"datos-reporte" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% load static %}<script src="{% static 'core/js/reportes.js' %}"></script>
+{% endblock %}

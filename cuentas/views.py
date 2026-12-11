@@ -10,12 +10,13 @@ from django.views.decorators.http import require_POST
 from gestion.conf import obtener_config
 
 from .forms import ClaveForm, NuevaClaveForm, RecuperarForm
+from .roles import rol_de
 from .seguridad import ip_cliente, minutos_bloqueo, registrar_intento
 
 
 class Login(auth.LoginView):
     """Login de Django con bloqueo temporal tras intentos fallidos (configurable en /gestion/)."""
-    template_name = "cuentas/login.html"
+    template_name = "pages/cuentas/login.html"
     redirect_authenticated_user = True
 
     def post(self, request, *a, **kw):
@@ -33,15 +34,18 @@ class Login(auth.LoginView):
         return super().form_invalid(form)
 
     def form_valid(self, form):
-        registrar_intento(form.get_user().get_username(), ip_cliente(self.request), exitoso=True)
         u = form.get_user()
+        if not rol_de(u):
+            form.add_error(None, "Usuario o contraseña incorrectos.")
+            return self.form_invalid(form)
+        registrar_intento(u.get_username(), ip_cliente(self.request), exitoso=True)
         messages.success(self.request, f"Bienvenido/a, {u.get_short_name() or u.get_username()}")
         return super().form_valid(form)
 
 
 class MiCuenta(SuccessMessageMixin, auth.PasswordChangeView):
     """Mi cuenta: cambio de contraseña y vinculación con Google."""
-    template_name = "cuentas/mi_cuenta.html"
+    template_name = "pages/cuentas/mi_cuenta.html"
     form_class = ClaveForm
     success_url = reverse_lazy("mi_cuenta")
     success_message = "Contraseña actualizada"
@@ -71,12 +75,12 @@ def desvincular_google(request):
 class _RecuperacionActiva:
     def dispatch(self, request, *a, **kw):
         if not obtener_config(request).permitir_recuperar_clave:
-            return render(request, "cuentas/recuperar_desactivado.html", status=403)
+            return render(request, "pages/cuentas/recuperar_desactivado.html", status=403)
         return super().dispatch(request, *a, **kw)
 
 
 class Recuperar(_RecuperacionActiva, auth.PasswordResetView):
-    template_name = "cuentas/recuperar.html"
+    template_name = "pages/cuentas/recuperar.html"
     form_class = RecuperarForm
     email_template_name = "cuentas/email_recuperar.txt"
     subject_template_name = "cuentas/asunto_recuperar.txt"
@@ -93,6 +97,6 @@ class Recuperar(_RecuperacionActiva, auth.PasswordResetView):
 
 
 class RecuperarConfirmar(_RecuperacionActiva, auth.PasswordResetConfirmView):
-    template_name = "cuentas/recuperar_confirmar.html"
+    template_name = "pages/cuentas/recuperar_confirmar.html"
     form_class = NuevaClaveForm
     success_url = reverse_lazy("password_reset_complete")

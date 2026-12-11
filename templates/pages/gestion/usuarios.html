@@ -1,0 +1,36 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Usuarios · Gestión · {% endblock %}
+{% block contenido %}
+{% include "components/_tabs_gestion.html" %}
+<details class="card mb-3" {% if form.errors %}open{% endif %}>
+  <summary class="card-header bg-transparent fw-semibold">Crear usuario</summary>
+  <div class="card-body">
+    <form method="post" class="row g-2" novalidate>{% csrf_token %}
+      {% include "components/_campos.html" with clase="col-md-4" %}
+      <div class="col-12"><button class="btn btn-primary">Crear usuario</button></div>
+    </form>
+  </div>
+</details>
+<div class="card">
+  <div class="card-header"><h6 class="cc-card-title">Usuarios registrados</h6></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+  <tbody>{% for u, r, g in lista %}<tr>
+    <td>{{ u.username }}{% if u.is_superuser %} <span class="cc-status cc-status--dark ms-1">superusuario</span>{% endif %}</td>
+    <td>{{ u.get_full_name|default:"—" }}</td>
+    <td class="small">{{ u.email|default:"—" }}{% if g %} <span class="cc-status cc-status--info cc-status--compact ms-1" title="Google vinculado">G</span>{% endif %}</td>
+    <td>{{ r|default:"— sin rol —" }}</td>
+    <td><span class="cc-status cc-status--{% if u.is_active %}success{% else %}secondary{% endif %}">{% if u.is_active %}Activo{% else %}Inactivo{% endif %}</span></td>
+    <td class="small text-secondary text-nowrap">{{ u.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+    <td class="text-end">
+      <div class="d-flex flex-wrap justify-content-end gap-1">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'gestion_usuario' u.pk %}">Editar</a>
+        <form method="post" action="{% url 'gestion_usuario_clave' u.pk %}" class="d-inline-flex gap-1">{% csrf_token %}
+          <input name="password" type="password" autocomplete="new-password" class="form-control form-control-sm cc-input-clave" placeholder="Nueva contraseña" minlength="8" required aria-label="Nueva contraseña de {{ u.username }}">
+          <button class="btn btn-sm btn-outline-secondary">Restablecer</button></form>
+        {% if g %}<form method="post" action="{% url 'gestion_usuario_desvincular' u.pk %}" data-confirmar="¿Desvincular Google de {{ u.username }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Quitar Google</button></form>{% endif %}
+        {% if u != user %}<form method="post" action="{% url 'gestion_usuario_activar' u.pk %}" {% if u.is_active %}data-confirmar="¿Desactivar a {{ u.username }}? No podrá entrar (tampoco con Google)."{% endif %}>{% csrf_token %}<button class="btn btn-sm btn-outline-{% if u.is_active %}danger{% else %}success{% endif %}">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>{% endif %}
+      </div>
+    </td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

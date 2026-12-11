@@ -7,7 +7,7 @@ from cuentas.forms import BootstrapMixin
 from cuentas.roles import PROFESOR
 from gestion.conf import obtener_config
 
-from .models import Categoria, Participante, Solicitud, Taller, TipoSolicitud
+from .models import Categoria, Inscripcion, Participante, Solicitud, Taller, TipoSolicitud
 
 User = get_user_model()
 
@@ -15,7 +15,7 @@ User = get_user_model()
 class TallerForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Taller
-        fields = ["nombre", "categoria", "profesor", "horario", "capacidad", "estado", "docente"]
+        fields = ["nombre", "categoria", "profesor", "horario", "capacidad", "estado", "imagen", "docente"]
         widgets = {"horario": forms.TextInput(attrs={"placeholder": "Lun y Mié 5:00 pm"})}
 
     def __init__(self, *a, **kw):
@@ -77,6 +77,7 @@ class SolicitudForm(BootstrapMixin, forms.ModelForm):
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
         self.fields["participante"].queryset = Participante.objects.filter(activo=True)
+        self.fields["participante"].widget.attrs["data-searchable-select"] = "Buscar participante…"
         self.fields["tipo"].queryset = TipoSolicitud.objects.filter(activo=True)
         self.fields["taller"].queryset = Taller.objects.select_related("categoria")
         self.fields["taller"].empty_label = "— Ninguno —"
@@ -86,6 +87,19 @@ class SolicitudForm(BootstrapMixin, forms.ModelForm):
         tipo, taller, p = d.get("tipo"), d.get("taller"), d.get("participante")
         if tipo and (tipo.requiere_taller or tipo.libera_cupo) and not taller:
             self.add_error("taller", f"Para «{tipo}» indica el taller.")
-        elif tipo and tipo.libera_cupo and taller and p and not taller.inscripciones.filter(participante=p).exists():
+        elif tipo and tipo.libera_cupo and taller and p and not taller.inscripciones.filter(
+                participante=p, estado=Inscripcion.ACTIVA).exists():
             self.add_error("taller", "El participante no está inscrito en ese taller.")
         return d
+
+
+class ReportesForm(BootstrapMixin, forms.Form):
+    desde = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    hasta = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+
+    def clean(self):
+        data = super().clean()
+        desde, hasta = data.get("desde"), data.get("hasta")
+        if desde and hasta and desde > hasta:
+            raise forms.ValidationError("La fecha inicial no puede ser posterior a la fecha final.")
+        return data

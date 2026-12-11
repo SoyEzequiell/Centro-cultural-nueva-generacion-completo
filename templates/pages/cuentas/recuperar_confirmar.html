@@ -1,0 +1,16 @@
+{% extends "base_interno.html" %}
+{% block contenido %}
+<div class="card mx-auto mt-4 cc-login"><div class="card-body p-4">
+  {% if validlink %}
+  <h5>Nueva contraseña</h5>
+  <form method="post" class="row g-2">{% csrf_token %}
+    {% include "components/_campos.html" with clase="col-12" %}
+    <div class="col-12"><button class="btn btn-primary w-100">Guardar</button></div>
+  </form>
+  {% else %}
+  <h5>Enlace no válido</h5>
+  <p class="small">El enlace ya se usó o venció. Pide uno nuevo.</p>
+  <a class="btn btn-primary" href="{% url 'password_reset' %}">Pedir otro enlace</a>
+  {% endif %}
+</div></div>
+{% endblock %}

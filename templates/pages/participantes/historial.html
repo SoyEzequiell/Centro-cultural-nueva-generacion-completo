@@ -1,0 +1,33 @@
+{% extends "base_interno.html" %}
+{% block titulo %}{{ p.nombres }} · {% endblock %}
+{% block contenido %}
+<div class="card cc-page-header mb-3"><div class="card-body">
+  <div>
+    <h4>{{ p.nombres }} {% if not p.activo %}<span class="cc-status cc-status--secondary align-middle ms-1">Dado/a de baja</span>{% endif %}</h4>
+    <p>{{ p.edad }} años · {{ p.telefono }} · {{ p.correo }} · Emergencia: {{ p.emergencia }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 cc-no-print">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'participantes' %}">Volver</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'participante_editar' p.pk %}">Editar datos</a>
+    {% if es_admin %}<form method="post" action="{% url 'participante_estado' p.pk %}" {% if p.activo %}data-confirmar="¿Dar de baja a {{ p.nombres }}? Sus inscripciones se cancelarán y se conservará el historial."{% endif %}>{% csrf_token %}
+      <button class="btn btn-sm {% if p.activo %}btn-outline-warning{% else %}btn-outline-success{% endif %}">{% if p.activo %}Dar de baja{% else %}Reactivar{% endif %}</button></form>{% endif %}
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-imprimir>Imprimir</button>
+  </div>
+</div></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Talleres</div><div class="cc-valor">{{ filas|length }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Asistencia global</div><div class="cc-valor">{% if pc_global is not None %}{{ pc_global }}%{% else %}—{% endif %}</div></div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h6 class="cc-card-title">Historial de talleres</h6></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Taller</th><th>Horario</th><th>Inscrito</th><th>Asistencia</th><th>Estado</th></tr></thead>
+    <tbody>{% for r in filas %}<tr><td><span class="cc-punto" style="--cc-cat:{{ r.i.taller.categoria.color }}"></span> {{ r.i.taller.nombre }}</td><td>{{ r.i.taller.horario }}</td><td>{{ r.i.fecha|date:"d/m/Y" }}</td>
+      <td>{% if r.total %}{{ r.pr }} de {{ r.total }} ({{ r.pc }}%){% else %}—{% endif %}</td>
+      <td><span class="cc-status cc-status--{% if r.i.estado == 'activa' %}success{% else %}secondary{% endif %}">{{ r.i.get_estado_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="5" class="text-secondary p-4 text-center">No tiene historial de inscripciones.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

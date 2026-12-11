@@ -3,7 +3,7 @@ from datetime import date
 from django.db import transaction
 from django.utils import timezone
 
-from ..models import Asistencia, Taller
+from ..models import Asistencia, Inscripcion, SesionAsistencia, Taller
 from . import ReglaNegocio
 
 
@@ -21,17 +21,33 @@ def interpretar_fecha(valor: str | None) -> tuple[date, str | None]:
     return f, None
 
 
-def registrar(*, taller: Taller, fecha: date, presentes_ids, usuario) -> tuple[int, int]:
+def registrar(*, taller: Taller, fecha: date, presentes_ids=(), estados: dict[int, str] | None = None,
+              tema: str = "", usuario=None) -> tuple[int, int]:
     """Guarda el pase de lista completo del día. Devuelve (presentes, total)."""
     if fecha > timezone.localdate():
         raise ReglaNegocio("No se puede registrar asistencia en fechas futuras.")
     if taller.estado == Taller.CANCELADO:
         raise ReglaNegocio("El taller está cancelado.")
-    alumnos = list(taller.inscripciones.values_list("participante_id", flat=True))
+    alumnos = list(taller.inscripciones.filter(
+        estado=Inscripcion.ACTIVA).values_list("participante_id", flat=True))
+    validos = {Asistencia.PRESENTE, Asistencia.TARDANZA, Asistencia.FALTA}
     marcados = {int(x) for x in presentes_ids if str(x).isdigit()} & set(alumnos)
+    presentes_count = 0
     with transaction.atomic():
         for pid in alumnos:
+            if estados and pid in estados and estados[pid] in validos:
+                est = estados[pid]
+            else:
+                est = Asistencia.PRESENTE if pid in marcados else Asistencia.FALTA
+            presente = est != Asistencia.FALTA
+            if presente:
+                presentes_count += 1
             Asistencia.objects.update_or_create(
                 taller=taller, participante_id=pid, fecha=fecha,
-                defaults={"presente": pid in marcados, "registrada_por": usuario})
-    return len(marcados), len(alumnos)
+                defaults={"presente": presente, "estado": est, "registrada_por": usuario})
+        tema_limpio = tema.strip()[:200]
+        if tema_limpio or SesionAsistencia.objects.filter(taller=taller, fecha=fecha).exists():
+            SesionAsistencia.objects.update_or_create(
+                taller=taller, fecha=fecha,
+                defaults={"tema": tema_limpio, "registrada_por": usuario})
+    return presentes_count, len(alumnos)

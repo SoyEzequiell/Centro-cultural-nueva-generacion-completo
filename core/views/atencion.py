@@ -20,7 +20,7 @@ def vista(request):
         messages.success(request, "Solicitud registrada")
         return redirect("atencion")
     estado = request.GET.get("estado", "")
-    return render(request, "core/atencion.html", {
+    return render(request, "pages/atencion/lista.html", {
         "vista": "atencion", "form": form, "estado": estado, "solicitudes": selectors.solicitudes(estado),
         "n_pendientes": Solicitud.objects.pendientes().count()})
 

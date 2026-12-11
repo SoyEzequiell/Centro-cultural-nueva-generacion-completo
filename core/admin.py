@@ -7,11 +7,9 @@ admin.site.site_title = "Administración"
 admin.site.index_title = "Datos del sistema (el cliente usa /gestion/)"
 
 
-class InscripcionInline(admin.TabularInline):
-    model = Inscripcion
-    extra = 0
-    autocomplete_fields = ["participante"]
-    readonly_fields = ["registrada_por"]
+class NoDeleteModelAdmin(admin.ModelAdmin):
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Categoria)
@@ -28,12 +26,11 @@ class TipoSolicitudAdmin(admin.ModelAdmin):
 
 
 @admin.register(Taller)
-class TallerAdmin(admin.ModelAdmin):
+class TallerAdmin(NoDeleteModelAdmin):
     list_display = ["nombre", "categoria", "profesor", "docente", "horario", "capacidad", "inscritos", "estado"]
     list_filter = ["categoria", "estado"]
     search_fields = ["nombre", "profesor"]
     list_select_related = ["categoria", "docente"]
-    inlines = [InscripcionInline]
 
     def get_queryset(self, request):
         return super().get_queryset(request).con_conteo()
@@ -44,23 +41,31 @@ class TallerAdmin(admin.ModelAdmin):
 
 
 @admin.register(Participante)
-class ParticipanteAdmin(admin.ModelAdmin):
+class ParticipanteAdmin(NoDeleteModelAdmin):
     list_display = ["nombres", "edad", "telefono", "correo", "activo"]
     list_filter = ["activo"]
     search_fields = ["nombres", "correo", "telefono"]
+    readonly_fields = ["activo"]
 
 
 @admin.register(Inscripcion)
-class InscripcionAdmin(admin.ModelAdmin):
-    list_display = ["participante", "taller", "fecha", "registrada_por"]
-    list_filter = ["taller", "fecha"]
+class InscripcionAdmin(NoDeleteModelAdmin):
+    list_display = ["participante", "taller", "fecha", "estado", "registrada_por", "cancelada_por"]
+    list_filter = ["estado", "taller", "fecha"]
     search_fields = ["participante__nombres", "taller__nombre"]
     autocomplete_fields = ["participante"]
     list_select_related = ["participante", "taller", "registrada_por"]
+    readonly_fields = ["estado", "cancelada_en", "cancelada_por"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Asistencia)
-class AsistenciaAdmin(admin.ModelAdmin):
+class AsistenciaAdmin(NoDeleteModelAdmin):
     list_display = ["fecha", "taller", "participante", "presente", "registrada_por"]
     list_filter = ["taller", "presente", "fecha"]
     search_fields = ["participante__nombres"]
@@ -68,7 +73,7 @@ class AsistenciaAdmin(admin.ModelAdmin):
 
 
 @admin.register(Solicitud)
-class SolicitudAdmin(admin.ModelAdmin):
+class SolicitudAdmin(NoDeleteModelAdmin):
     list_display = ["fecha", "participante", "tipo", "taller", "atendida", "atendida_por"]
     list_filter = ["tipo", "atendida"]
     search_fields = ["participante__nombres", "detalle"]

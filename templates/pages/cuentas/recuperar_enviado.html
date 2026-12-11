@@ -1,0 +1,8 @@
+{% extends "base_interno.html" %}
+{% block contenido %}
+<div class="card mx-auto mt-4 cc-login"><div class="card-body p-4">
+  <h5>Revisa tu correo</h5>
+  <p class="small">Si el correo está registrado, recibirás un enlace para crear una nueva contraseña. Revisa también la carpeta de spam.</p>
+  <a class="btn btn-outline-secondary" href="{% url 'login' %}">Volver</a>
+</div></div>
+{% endblock %}

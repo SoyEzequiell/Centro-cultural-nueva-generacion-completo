@@ -27,7 +27,7 @@ def lista(request):
         return respuesta_csv("participantes.csv",
                              ["Nombres", "Edad", "Teléfono", "Correo", "Contacto de emergencia", "Talleres", "Activo"],
                              ((p.nombres, p.edad, p.telefono, p.correo, p.emergencia, p.n, p.activo) for p in qs))
-    return render(request, "core/participantes.html", {
+    return render(request, "pages/participantes/lista.html", {
         "vista": "participantes", "form": form, "q": q, "estado": estado,
         "pagina": Paginator(qs, 20).get_page(request.GET.get("page")), "es_admin": es_admin(request.user)})
 
@@ -40,7 +40,7 @@ def editar(request, pk):
         form.save()
         messages.success(request, "Datos actualizados")
         return redirect("participante_historial", pk=p.pk)
-    return render(request, "core/form.html", {
+    return render(request, "pages/compartidas/form.html", {
         "vista": "participantes", "form": form, "titulo": f"Editar · {p.nombres}",
         "volver": reverse("participante_historial", args=[p.pk])})
 
@@ -48,9 +48,11 @@ def editar(request, pk):
 @vista_permitida("participantes")
 @require_POST
 def cambiar_estado(request, pk):
+    if not es_admin(request.user):
+        raise PermissionDenied
     p = get_object_or_404(Participante, pk=pk)
     if p.activo:
-        n = servicio.dar_de_baja(p)
+        n = servicio.dar_de_baja(p, usuario=request.user)
         messages.success(request, f"{p.nombres} dado/a de baja" + (f"; se liberaron {n} cupo(s)" if n else ""))
     else:
         servicio.reactivar(p)
@@ -59,18 +61,7 @@ def cambiar_estado(request, pk):
 
 
 @vista_permitida("participantes")
-@require_POST
-def eliminar(request, pk):
-    if not es_admin(request.user):
-        raise PermissionDenied
-    p = get_object_or_404(Participante, pk=pk)
-    p.delete()
-    messages.success(request, f"{p.nombres} eliminado/a definitivamente")
-    return redirect("participantes")
-
-
-@vista_permitida("participantes")
 def historial(request, pk):
     p = get_object_or_404(Participante, pk=pk)
-    return render(request, "core/historial.html", {
+    return render(request, "pages/participantes/historial.html", {
         "vista": "participantes", "p": p, "es_admin": es_admin(request.user), **selectors.historial(p)})

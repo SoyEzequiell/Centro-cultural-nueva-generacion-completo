@@ -1,0 +1,89 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Talleres · {% endblock %}
+{% block contenido %}
+<div class="card mb-3"><div class="card-body">
+  <form method="get" class="row g-2 align-items-center" role="search">
+    <div class="col-sm-6 col-md-auto">
+      <select class="form-select" name="c" aria-label="Categoría" data-autoenviar>
+        <option value="">Todas las categorías</option>
+        {% for x in categorias %}<option value="{{ x.pk }}" {% if c == x.pk|stringformat:"d" %}selected{% endif %}>{{ x.nombre }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-auto">
+      <select class="form-select" name="e" aria-label="Estado" data-autoenviar>
+        <option value="">Todos los estados</option>
+        {% for v, etiqueta in estados %}<option value="{{ v }}" {% if e == v %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-sm col-md-4 col-lg-3">
+      <input name="q" class="form-control" placeholder="Nombre, profesor u horario…" value="{{ q }}" aria-label="Buscar">
+    </div>
+    <div class="col-auto d-flex gap-2">
+      <button class="btn btn-outline-secondary">Buscar</button>
+      {% if q or c or e %}<a class="btn btn-outline-secondary" href="{% url 'talleres' %}">Limpiar</a>{% endif %}
+    </div>
+    {% if editar %}
+    <div class="col-auto ms-md-auto">
+      <a class="btn btn-primary" href="{% url 'taller_nuevo' %}">Nuevo taller</a>
+    </div>
+    {% endif %}
+  </form>
+</div></div>
+
+<div class="cc-workshop-grid">
+  {% for t in talleres %}
+    <article class="card cc-workshop-card">
+      <div class="cc-workshop-image{% if not t.imagen %} cc-workshop-image--empty{% endif %}">
+        {% if t.imagen %}
+        <img src="{{ t.imagen_publica_url }}" alt="{{ t.nombre }}">
+        {% else %}
+        <span aria-hidden="true">{{ t.categoria.nombre|first }}</span>
+        {% endif %}
+      </div>
+      <div class="cc-workshop-top">
+        <span class="cc-category-label">{{ t.categoria.nombre }}</span>
+        <span class="cc-status cc-status--{{ t.estado_info.1 }}">{{ t.estado_info.0 }}</span>
+      </div>
+      <h3 class="cc-workshop-title">{{ t.nombre }}</h3>
+      <dl class="cc-workshop-meta">
+        <div>
+          <dt>Horario</dt>
+          <dd>{{ t.horario }}</dd>
+        </div>
+        <div>
+          <dt>Docente</dt>
+          <dd>{{ t.profesor }}{% if editar and not t.docente %} <span class="cc-status cc-status--warning ms-1">Sin usuario</span>{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Cupos</dt>
+          <dd>{{ t.inscritos }} / {{ t.capacidad }} ({{ t.cupos }} libre{{ t.cupos|pluralize }})</dd>
+        </div>
+      </dl>
+      <div class="progress mb-2" role="progressbar" aria-label="Ocupación" aria-valuenow="{{ t.porcentaje }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar {% if t.cupos <= 2 %}bg-warning{% endif %}" style="width:{{ t.porcentaje }}%"></div>
+      </div>
+      {% if rol == "Profesor" or rol == "Recepción" or editar %}
+      <div class="cc-workshop-actions">
+        {% if rol == "Profesor" %}
+          {% if t.inscritos and t.estado != "cancelado" %}
+          <a class="btn btn-sm btn-primary" href="{% url 'asistencia' %}?t={{ t.pk }}">Tomar asistencia</a>
+          {% endif %}
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'inscripciones' %}?t={{ t.pk }}">Ver padrón</a>
+        {% elif rol == "Recepción" %}
+          <a class="btn btn-sm btn-primary" href="{% url 'inscripciones' %}?t={{ t.pk }}">Ver padrón</a>
+        {% endif %}
+        {% if editar %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'taller_editar' t.pk %}">Editar</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </article>
+  {% empty %}
+  <div class="cc-workshop-empty">
+    <div class="card"><div class="card-body text-secondary text-center py-5">
+      {% if rol == "Profesor" %}Aún no tienes talleres asignados.{% else %}No hay talleres con ese filtro.{% endif %}
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

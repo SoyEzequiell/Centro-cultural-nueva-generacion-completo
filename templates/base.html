@@ -1,0 +1,24 @@
+{% load static %}<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conoce los talleres y las actividades del Centro Cultural Nueva Generación.">
+  <title>{% block titulo %}Centro Cultural{% endblock %} · {{ cfg.nombre|default:"Nueva Generación" }}</title>
+  <link rel="icon" type="image/png" href="{% static 'core/img/favicon.png' %}">
+  <link href="{% static 'core/css/publico.css' %}?v=30" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body class="public-page">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  {% include "components/navbar.html" %}
+
+  <main id="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+
+  {% include "components/footer.html" %}
+  <script src="{% static 'core/js/publico.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

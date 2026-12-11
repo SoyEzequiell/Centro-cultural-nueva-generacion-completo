@@ -1,0 +1,11 @@
+<div class="card mb-3">
+  <div class="card-header pb-0 border-bottom-0">
+    <ul class="nav nav-tabs border-bottom-0">
+      <li class="nav-item"><a class="nav-link {% if seccion == 'marca' %}active{% endif %}" href="{% url 'gestion_marca' %}">Marca</a></li>
+      <li class="nav-item"><a class="nav-link {% if seccion == 'catalogos' %}active{% endif %}" href="{% url 'gestion_catalogos' %}">Catálogos</a></li>
+      <li class="nav-item"><a class="nav-link {% if seccion == 'reglas' %}active{% endif %}" href="{% url 'gestion_reglas' %}">Reglas</a></li>
+      <li class="nav-item"><a class="nav-link {% if seccion == 'usuarios' %}active{% endif %}" href="{% url 'gestion_usuarios' %}">Usuarios</a></li>
+      <li class="nav-item"><a class="nav-link {% if seccion == 'accesos' %}active{% endif %}" href="{% url 'gestion_accesos' %}">Accesos</a></li>
+    </ul>
+  </div>
+</div>

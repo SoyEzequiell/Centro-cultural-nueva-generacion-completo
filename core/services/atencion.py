@@ -3,6 +3,7 @@ from django.utils import timezone
 
 from ..models import Inscripcion, Solicitud
 from . import ReglaNegocio
+from .inscripciones import retirar
 
 
 def registrar(form, usuario) -> Solicitud:
@@ -26,9 +27,12 @@ def alternar_atencion(*, solicitud_id, usuario) -> tuple[Solicitud, bool]:
         liberado = False
         if not s.atendida:
             if s.tipo.libera_cupo and s.taller_id:
-                borradas, _ = Inscripcion.objects.filter(
-                    participante_id=s.participante_id, taller_id=s.taller_id).delete()
-                liberado = borradas > 0
+                inscripcion = Inscripcion.objects.filter(
+                    participante_id=s.participante_id, taller_id=s.taller_id,
+                    estado=Inscripcion.ACTIVA).first()
+                if inscripcion:
+                    retirar(inscripcion_id=inscripcion.pk, usuario=usuario)
+                    liberado = True
             s.atendida, s.atendida_por, s.fecha_atencion = True, usuario, timezone.now()
         else:
             s.atendida, s.atendida_por, s.fecha_atencion = False, None, None

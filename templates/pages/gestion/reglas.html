@@ -1,0 +1,14 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Reglas · Gestión · {% endblock %}
+{% block contenido %}
+{% include "components/_tabs_gestion.html" %}
+<div class="card cc-form">
+  <div class="card-header"><h6 class="cc-card-title">Reglas del sistema</h6></div>
+  <div class="card-body">
+    <form method="post" class="row g-3" novalidate>{% csrf_token %}
+      {% include "components/_campos.html" %}
+      <div class="col-12"><button class="btn btn-primary">Guardar reglas</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

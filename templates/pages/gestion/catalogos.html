@@ -1,0 +1,49 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Catálogos · Gestión · {% endblock %}
+{% block contenido %}
+{% include "components/_tabs_gestion.html" %}
+<div class="row g-3">
+  <div class="col-xl-6"><div class="card h-100">
+    <div class="card-header">
+      <h6 class="cc-card-title">Categorías de talleres</h6>
+      <div class="small text-secondary mt-1">El color identifica la categoría en tarjetas y gráficos. Desactiva en lugar de borrar para conservar el historial.</div>
+    </div>
+    <div class="card-body">
+      <form method="post" action="{% url 'gestion_categoria_nueva' %}" class="row g-2 align-items-end mb-3" novalidate>{% csrf_token %}
+        {% include "components/_campos.html" with form=form_cat clase="col-6 col-md-3" %}
+        <div class="col-12"><button class="btn btn-primary btn-sm">Agregar categoría</button></div>
+      </form>
+    </div>
+    <div class="table-responsive border-top"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Color</th><th>Nombre</th><th>Orden</th><th>Estado</th><th></th></tr></thead>
+      <tbody>{% for c in categorias %}<tr>
+        <td><span class="cc-punto" style="--cc-cat:{{ c.color }}"></span></td><td>{{ c.nombre }}</td><td>{{ c.orden }}</td>
+        <td>{% if c.activa %}<span class="cc-status cc-status--success">Activa</span>{% else %}<span class="cc-status cc-status--secondary">Inactiva</span>{% endif %}</td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'gestion_categoria' c.pk %}">Editar</a>
+          <form method="post" action="{% url 'gestion_catalogo_eliminar' 'categoria' c.pk %}" class="d-inline" data-confirmar="¿Eliminar la categoría «{{ c.nombre }}»?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Eliminar</button></form></td></tr>
+      {% empty %}<tr><td colspan="5" class="text-secondary text-center p-3">Sin categorías</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+  <div class="col-xl-6"><div class="card h-100">
+    <div class="card-header">
+      <h6 class="cc-card-title">Tipos de solicitud</h6>
+      <div class="small text-secondary mt-1">«Libera el cupo» retira al participante del taller cuando la solicitud se marca como atendida (por ejemplo, Cancelación).</div>
+    </div>
+    <div class="card-body">
+      <form method="post" action="{% url 'gestion_tipo_nuevo' %}" class="row g-2 align-items-end mb-3" novalidate>{% csrf_token %}
+        {% include "components/_campos.html" with form=form_tipo clase="col-6 col-md-4" %}
+        <div class="col-12"><button class="btn btn-primary btn-sm">Agregar tipo</button></div>
+      </form>
+    </div>
+    <div class="table-responsive border-top"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Nombre</th><th>Requiere taller</th><th>Libera cupo</th><th>Estado</th><th></th></tr></thead>
+      <tbody>{% for t in tipos %}<tr>
+        <td>{{ t.nombre }}</td><td>{{ t.requiere_taller|yesno:"Sí,No" }}</td><td>{{ t.libera_cupo|yesno:"Sí,No" }}</td>
+        <td>{% if t.activo %}<span class="cc-status cc-status--success">Activo</span>{% else %}<span class="cc-status cc-status--secondary">Inactivo</span>{% endif %}</td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'gestion_tipo' t.pk %}">Editar</a>
+          <form method="post" action="{% url 'gestion_catalogo_eliminar' 'tipo' t.pk %}" class="d-inline" data-confirmar="¿Eliminar el tipo «{{ t.nombre }}»?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Eliminar</button></form></td></tr>
+      {% empty %}<tr><td colspan="5" class="text-secondary text-center p-3">Sin tipos</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+</div>
+{% endblock %}

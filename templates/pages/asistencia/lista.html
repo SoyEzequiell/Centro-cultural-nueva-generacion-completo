@@ -1,0 +1,121 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Asistencia · {% endblock %}
+{% block contenido %}
+{% if not ts %}
+<div class="card"><div class="card-body text-secondary text-center py-5">
+  {% if es_profesor %}No tienes talleres asignados con alumnos inscritos. Pide a Coordinación que te asigne como docente.{% else %}Aún no hay talleres con inscritos.{% endif %}
+</div></div>
+{% else %}
+<div class="card mb-3"><div class="card-body">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-md-4 col-lg-3">
+      <label class="form-label small mb-1" for="selTallerAsistencia">Taller</label>
+      <select id="selTallerAsistencia" class="form-select" name="t" data-autoenviar>{% for t in ts %}<option value="{{ t.pk }}" {% if t == taller %}selected{% endif %}>{{ t.nombre }}</option>{% endfor %}</select>
+    </div>
+    <div class="col-sm-6 col-md-3 col-lg-2">
+      <label class="form-label small mb-1" for="fechaSesion">Fecha de la sesión</label>
+      <input id="fechaSesion" type="date" class="form-control" name="f" value="{{ fecha|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}" data-autoenviar>
+    </div>
+    <div class="col-sm-6 col-md-5 col-lg-4">
+      <label class="form-label small mb-1" for="temaSesion">Tema de la clase / Observación de sesión</label>
+      <input id="temaSesion" type="text" class="form-control" name="tema" form="formAsistencia" maxlength="200" value="{{ tema }}" placeholder="Ej. Acordes mayores, ensayo general…">
+    </div>
+    <div class="col-lg-3 d-flex flex-wrap align-items-center justify-content-lg-end gap-2">
+      {% if guardada %}<span class="cc-status cc-status--info">Ya registrada</span>{% endif %}
+      <a class="btn btn-outline-secondary" href="?t={{ taller.pk }}&amp;exportar=csv">Exportar CSV</a>
+    </div>
+    <div class="col-12 pt-0">
+      <div class="small text-secondary">{{ taller.horario }} · Alerta roja desde {{ umbral }} falta{{ umbral|pluralize }}.</div>
+    </div>
+  </form>
+</div></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Inscritos activos</div><div class="cc-valor">{{ total_alumnos }}</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Sesiones registradas</div><div class="cc-valor">{{ sesiones }}</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Asistencia media</div><div class="cc-valor">{{ asistencia_promedio }}</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card h-100 cc-kpi"><div class="card-body"><div class="small text-secondary">Alumnos en alerta</div><div class="cc-valor">{{ con_alerta }}</div></div></div></div>
+</div>
+
+<form method="post" id="formAsistencia">{% csrf_token %}
+  <input type="hidden" name="t" value="{{ taller.pk }}">
+  <input type="hidden" name="f" value="{{ fecha|date:'Y-m-d' }}">
+  <div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h6 class="cc-card-title">Lista de asistencia · {{ fecha|date:"d/m/Y" }} <span class="text-secondary fw-normal ms-1" data-asistencia-conteo>({{ presentes_fecha }}/{{ total_alumnos }})</span></h6>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <input type="search" class="form-control form-control-sm cc-search-inline" placeholder="Buscar alumno…" aria-label="Buscar alumno" data-filtrar-filas="#tablaAsistencia tbody tr">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-marcar-estado="presente">Todos presentes</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-marcar-estado="falta">Ninguno</button>
+        <button class="btn btn-sm btn-primary">{% if guardada %}Actualizar{% else %}Guardar{% endif %} asistencia</button>
+      </div>
+    </div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0" id="tablaAsistencia">
+      <thead>
+        <tr>
+          <th>Alumno</th>
+          {% for f_hist in ultimas_sesiones %}
+          <th class="text-center text-nowrap cc-hist-col" title="Sesión del {{ f_hist|date:'d/m/Y' }}">{{ f_hist|date:"d/m" }}</th>
+          {% endfor %}
+          <th>Estado ({{ fecha|date:"d/m" }})</th>
+          <th>Asistencias</th>
+          <th>Alertas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in filas %}
+        <tr data-alumno-nombre="{{ r.p.nombres }}">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="cc-avatar" aria-hidden="true">{{ r.iniciales }}</span>
+              <span class="fw-medium">{{ r.p.nombres }}</span>
+            </div>
+          </td>
+          {% for h in r.historial %}
+          <td class="text-center cc-hist-col">
+            {% if h.estado == "presente" %}
+              <span class="cc-dot cc-dot--presente" title="{{ h.fecha|date:'d/m/Y' }} · Presente" aria-label="Presente"></span>
+            {% elif h.estado == "tardanza" %}
+              <span class="cc-dot cc-dot--tardanza" title="{{ h.fecha|date:'d/m/Y' }} · Tardanza" aria-label="Tardanza"></span>
+            {% elif h.estado == "falta" %}
+              <span class="cc-dot cc-dot--falta" title="{{ h.fecha|date:'d/m/Y' }} · Falta" aria-label="Falta"></span>
+            {% else %}
+              <span class="cc-dot cc-dot--none" title="{{ h.fecha|date:'d/m/Y' }} · Sin registro" aria-label="Sin registro"></span>
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td>
+            <div class="cc-pill-group" role="group" aria-label="Estado de {{ r.p.nombres }}">
+              <input type="radio" class="btn-check" name="estado_{{ r.p.pk }}" id="st_{{ r.p.pk }}_p" value="presente" {% if r.estado_actual == "presente" %}checked{% endif %}>
+              <label class="cc-pill cc-pill--presente" for="st_{{ r.p.pk }}_p">Presente</label>
+              <input type="radio" class="btn-check" name="estado_{{ r.p.pk }}" id="st_{{ r.p.pk }}_t" value="tardanza" {% if r.estado_actual == "tardanza" %}checked{% endif %}>
+              <label class="cc-pill cc-pill--tardanza" for="st_{{ r.p.pk }}_t">Tardanza</label>
+              <input type="radio" class="btn-check" name="estado_{{ r.p.pk }}" id="st_{{ r.p.pk }}_f" value="falta" {% if r.estado_actual == "falta" %}checked{% endif %}>
+              <label class="cc-pill cc-pill--falta" for="st_{{ r.p.pk }}_f">Falta</label>
+            </div>
+          </td>
+          <td>
+            <div class="cc-att-stat">
+              <div class="small">{% if r.total %}{{ r.pr }} de {{ r.total }} <span class="text-secondary">({{ r.pc }}%)</span>{% else %}<span class="text-secondary">Sin sesiones</span>{% endif %}</div>
+              {% if r.total %}
+              <div class="progress cc-progress-thin mt-1" role="progressbar" aria-label="Asistencia de {{ r.p.nombres }}" aria-valuenow="{{ r.pc }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar {{ r.barra_cls }}" style="width:{{ r.pc }}%"></div>
+              </div>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            <div class="d-flex flex-wrap gap-1">
+              {% if r.frecuente %}<span class="cc-status cc-status--success">Frecuente</span>{% endif %}
+              {% if r.nivel %}<span class="cc-status cc-status--{{ r.nivel }}">{{ r.faltas }} falta{{ r.faltas|pluralize }}</span>{% endif %}
+              {% if not r.frecuente and not r.nivel %}<span class="text-secondary small">—</span>{% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<section class="hero-carousel-section" id="inicio">
+  <div class="hero-unified">
+    <section class="section1">
+      <header>
+        <h2>Bienvenido al Centro Cultural Nueva Generación</h2>
+        <p>Descubre, aprende y desarrolla tu talento en nuestros talleres.</p>
+      </header>
+    </section>
+
+    <section class="hero-carousel hero-carousel--bienvenida carousel slide" id="Carrusel" data-carousel
+      aria-label="Imágenes del Centro Cultural">
+    <section class="carousel-stage carousel-inner" aria-live="polite">
+      <section class="carousel-slide carousel-item active" data-carousel-slide role="group"
+        aria-roledescription="diapositiva" aria-label="1 de 3">
+        <img class="carousel-image" src="{% static 'core/img/carruseles/carrusel-1.png' %}"
+          alt="Bienvenido al Centro Cultural Nueva Generación: jóvenes participan en talleres de danza, teatro, música y pintura">
+      </section>
+      <section class="carousel-slide carousel-item" data-carousel-slide role="group" aria-roledescription="diapositiva"
+        aria-label="2 de 3" hidden>
+        <img class="carousel-image" src="{% static 'core/img/carruseles/carrusel-2.png' %}"
+          alt="Inscripciones abiertas en el Centro Cultural Nueva Generación">
+      </section>
+      <section class="carousel-slide carousel-item" data-carousel-slide role="group" aria-roledescription="diapositiva"
+        aria-label="3 de 3" hidden>
+        <img class="carousel-image" src="{% static 'core/img/carruseles/carrusel-3.png' %}?v=2"
+          alt="Descubre los talleres de música, danza, teatro, pintura y lectura">
+      </section>
+    </section>
+    <button class="carousel-control carousel-control-prev" type="button" data-carousel-prev
+      aria-label="Imagen anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    </button>
+    <button class="carousel-control carousel-control-next" type="button" data-carousel-next
+      aria-label="Imagen siguiente">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+    <div class="carousel-indicators" aria-label="Elegir imagen">
+      <button type="button" data-carousel-to="0" aria-label="Mostrar imagen 1" aria-current="true"></button>
+      <button type="button" data-carousel-to="1" aria-label="Mostrar imagen 2"></button>
+      <button type="button" data-carousel-to="2" aria-label="Mostrar imagen 3"></button>
+    </div>
+    </section>
+  </div>
+</section>
+
+<section class="about-section section-wrap" id="nosotros">
+  <div class="about-shell">
+    <div class="about-bento">
+      <div class="about-bento-hero">
+        <article class="about-bento-card about-bento-story">
+          <div>
+            <header class="section-header about-card-header">
+              <h2>Nosotros</h2>
+            </header>
+            <p>En el Centro Cultural Nueva Generación creemos que el arte transforma vidas. Somos un espacio abierto en
+              Ate dedicado a descubrir y potenciar el talento de niños, jóvenes y adultos a través de talleres prácticos
+              de música, teatro, danza, pintura y lectura.</p>
+          </div>
+          <div class="about-story-footer">
+            <span class="about-location">Av. Nicolás Ayllón 3450, Ate</span>
+            <div class="about-story-links">
+              <a class="text-link" href="#talleres">Explorar talleres <span aria-hidden="true">→</span></a>
+              <a class="text-link" href="#inscribete">Inscríbete <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </article>
+
+        <figure class="about-bento-card about-bento-media">
+          <div class="about-mosaic">
+            <img class="about-mosaic-main" src="{% static 'core/img/nosotros/espacio-cultural.jpg' %}"
+              alt="Salón principal del Centro Cultural Nueva Generación con mesas de trabajo, libros e instrumentos">
+            <img src="{% static 'core/img/nosotros/sala-encuentro.jpg' %}"
+              alt="Sala de encuentro con sillas en círculo, guitarra y cajón">
+            <img src="{% static 'core/img/nosotros/comunidad-taller.jpg' %}"
+              alt="Participantes dibujando juntos en una mesa compartida">
+          </div>
+        </figure>
+      </div>
+
+      <div class="about-mission-grid">
+        <article class="about-bento-card">
+          <h3>Nuestra Misión</h3>
+          <p>Brindar formación artística accesible, dinámica y de calidad en un ambiente seguro, fomentando la
+            creatividad y la expresión personal de cada participante.</p>
+        </article>
+
+        <article class="about-bento-card">
+          <h3>Nuestra Visión</h3>
+          <p>Ser el espacio cultural referente de Lima Este, reconocido por formar nuevas generaciones de artistas y
+            ciudadanos comprometidos con la cultura.</p>
+        </article>
+      </div>
+
+      <div class="about-bento-card about-values-band">
+        <div class="about-values-grid">
+          <article class="value-item">
+            <h3>Inclusión</h3>
+            <p>Talleres pensados para todas las edades y niveles, sin necesidad de experiencia previa.</p>
+          </article>
+          <article class="value-item">
+            <h3>Aprendizaje Práctico</h3>
+            <p>Clases dinámicas guiadas por docentes con experiencia artística y pedagógica.</p>
+          </article>
+          <article class="value-item">
+            <h3>Comunidad</h3>
+            <p>Un punto de encuentro donde se valora el trabajo en equipo, el respeto y la identidad local.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="workshops-section section-wrap" id="talleres">
+  <div class="section-card">
+    <header class="section-header">
+      <h2>Talleres</h2>
+      <p>Descubre, aprende y desarrolla tu talento en nuestros talleres.</p>
+    </header>
+    <div class="workshop-grid">
+      {% for taller in talleres %}
+      <article class="workshop-card" style="--category-color: {{ taller.categoria.color }}">
+        <div class="workshop-card-image{% if not taller.imagen %} workshop-card-image--empty{% endif %}">
+          {% if taller.imagen %}
+          <img src="{{ taller.imagen_publica_url }}" alt="{{ taller.nombre }}">
+          {% else %}
+          <span aria-hidden="true">{{ taller.categoria.nombre|first }}</span>
+          {% endif %}
+        </div>
+        <div class="workshop-card-top">
+          <span class="category-label">{{ taller.categoria.nombre }}</span>
+          {% if taller.cupos %}
+          <span class="availability"><span aria-hidden="true">●</span> {{ taller.cupos }} cupos</span>
+          {% else %}
+          <span class="availability full">Completo</span>
+          {% endif %}
+        </div>
+        <h3>{{ taller.nombre }}</h3>
+        <dl>
+          <div>
+            <dt>Horario</dt>
+            <dd>{{ taller.horario }}</dd>
+          </div>
+          <div>
+            <dt>Docente</dt>
+            <dd>{{ taller.profesor }}</dd>
+          </div>
+        </dl>
+        <a class="text-link" href="#inscribete">Inscríbete <span aria-hidden="true">→</span></a>
+      </article>
+      {% empty %}
+      <div class="empty-card">
+        <h3>Pronto compartiremos los talleres</h3>
+        <p>Estamos preparando la información de las próximas actividades.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="enrollment-section section-wrap" id="inscribete">
+  <div class="enrollment-shell">
+    <div class="enrollment-bento">
+      <article class="enrollment-content-card">
+        <header class="section-header enrollment-card-header">
+          <h2>Inscríbete</h2>
+          <p>Inscripciones presenciales en nuestra sede. Los cupos son limitados y se asignan por orden de llegada.</p>
+        </header>
+
+        <ol class="enrollment-steps">
+          <li>
+            <span class="step-number">1</span>
+            <div>
+              <h3>Elige tu taller</h3>
+              <p>Revisa los horarios y cupos disponibles en la sección de Talleres.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">2</span>
+            <div>
+              <h3>Presenta tu DNI</h3>
+              <p>Trae tu DNI físico y el del apoderado si el alumno es menor de edad.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">3</span>
+            <div>
+              <h3>Realiza el pago en sede</h3>
+              <p>Mensualidad de S/ 80.00 directamente en recepción. Aceptamos efectivo, tarjeta, Yape y Plin.</p>
+            </div>
+          </li>
+        </ol>
+      </article>
+
+      <aside class="enrollment-details" aria-label="Horarios y ubicación">
+        <h3>Ubicación y horarios</h3>
+        <address>
+          Av. Nicolás Ayllón 3450, Ate<br>
+          <span>Ref. a dos cuadras de la Plaza de Armas.</span>
+        </address>
+
+        <figure class="enrollment-media">
+          <img src="{% static 'core/img/Inscribete/recepcion-sede.jpg' %}"
+            alt="Recepción del Centro Cultural Nueva Generación en Ate">
+        </figure>
+
+        <div class="schedule">
+          <p><strong>Lunes a viernes</strong><span>8:00 a. m. – 9:00 p. m.</span></p>
+          <p><strong>Sábados y domingos</strong><span>10:00 a. m. – 6:00 p. m.</span></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

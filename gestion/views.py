@@ -1,4 +1,4 @@
-"""Panel de administración autogestionable (/gestion/), solo para el rol Administración."""
+"""Configuración interna, no asignada a los roles operativos del Caso 06."""
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -45,12 +45,12 @@ def inicio(request):
 
 @gestion
 def marca(request):
-    return _guardar_config(request, MarcaForm, "marca", "gestion/marca.html", "Identidad visual actualizada")
+    return _guardar_config(request, MarcaForm, "marca", "pages/gestion/marca.html", "Identidad visual actualizada")
 
 
 @gestion
 def reglas(request):
-    return _guardar_config(request, ReglasForm, "reglas", "gestion/reglas.html", "Reglas actualizadas")
+    return _guardar_config(request, ReglasForm, "reglas", "pages/gestion/reglas.html", "Reglas actualizadas")
 
 
 @gestion
@@ -60,7 +60,7 @@ def accesos(request):
         from allauth.socialaccount.models import SocialAccount
         vinculadas = SocialAccount.objects.filter(provider="google").select_related("user")
     return _guardar_config(
-        request, AccesosForm, "accesos", "gestion/accesos.html", "Políticas de acceso actualizadas",
+        request, AccesosForm, "accesos", "pages/gestion/accesos.html", "Políticas de acceso actualizadas",
         vinculadas=vinculadas, google_configurado=settings.GOOGLE_HABILITADO, allauth=settings.ALLAUTH_INSTALADO,
         fallidos=IntentoAcceso.objects.filter(exitoso=False)[:20],
         callback=request.build_absolute_uri("/cuentas/google/login/callback/"))
@@ -69,7 +69,7 @@ def accesos(request):
 # ------------------------------------------------------------------ catálogos
 @gestion
 def catalogos(request):
-    return render(request, "gestion/catalogos.html", _ctx(
+    return render(request, "pages/gestion/catalogos.html", _ctx(
         "catalogos", categorias=Categoria.objects.all(), tipos=TipoSolicitud.objects.all(),
         form_cat=CategoriaForm(prefix="cat"), form_tipo=TipoSolicitudForm(prefix="tipo")))
 
@@ -84,7 +84,7 @@ def _editar_catalogo(request, modelo, form_class, prefijo, pk, etiqueta):
     if request.method == "POST" and not obj:  # alta desde la pantalla de catálogos con errores
         messages.error(request, "Revisa los datos: " + "; ".join(e for errs in form.errors.values() for e in errs))
         return redirect("gestion_catalogos")
-    return render(request, "core/form.html", _ctx(
+    return render(request, "pages/compartidas/form.html", _ctx(
         "catalogos", form=form, titulo=f"Editar {etiqueta.lower()}", volver=reverse("gestion_catalogos")))
 
 
@@ -126,7 +126,7 @@ def usuarios(request):
     if settings.ALLAUTH_INSTALADO:
         from allauth.socialaccount.models import SocialAccount
         google_ids = set(SocialAccount.objects.filter(provider="google").values_list("user_id", flat=True))
-    return render(request, "gestion/usuarios.html", _ctx(
+    return render(request, "pages/gestion/usuarios.html", _ctx(
         "usuarios", form=form, lista=[(u, rol_de(u), u.pk in google_ids) for u in lista]))
 
 
@@ -143,7 +143,7 @@ def usuario_editar(request, pk):
         else:
             messages.success(request, f"Usuario {u.username} actualizado")
             return redirect("gestion_usuarios")
-    return render(request, "core/form.html", _ctx(
+    return render(request, "pages/compartidas/form.html", _ctx(
         "usuarios", form=form, titulo=f"Editar usuario · {u.username}", volver=reverse("gestion_usuarios")))
 
 

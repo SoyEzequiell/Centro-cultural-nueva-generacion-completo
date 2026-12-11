@@ -2,57 +2,53 @@
   "talleres": [
     {
       "id": "t1",
-      "nombre": "Guitarra inicial",
+      "nombre": "Guitarra",
       "categoria": "Música",
       "profesor": "M. Ríos",
       "horario": "Lun 5:00 pm",
       "capacidad": 8,
-      "estado": ""
+      "estado": "",
+      "imagen": "talleres/guitarra.png"
     },
     {
       "id": "t2",
-      "nombre": "Dibujo y acuarela",
-      "categoria": "Arte",
+      "nombre": "Acuarela",
+      "categoria": "Pintura",
       "profesor": "L. Paredes",
       "horario": "Mar 4:00 pm",
-      "capacidad": 4,
-      "estado": ""
+      "capacidad": 8,
+      "estado": "",
+      "imagen": "talleres/acuarela.png"
     },
     {
       "id": "t3",
-      "nombre": "Danza folclórica",
+      "nombre": "Marinera",
       "categoria": "Danza",
       "profesor": "C. Vega",
       "horario": "Mié 6:00 pm",
       "capacidad": 10,
-      "estado": ""
+      "estado": "",
+      "imagen": "talleres/marinera.png"
     },
     {
       "id": "t4",
-      "nombre": "Teatro juvenil",
+      "nombre": "Clown",
       "categoria": "Teatro",
       "profesor": "R. Soto",
       "horario": "Jue 5:30 pm",
       "capacidad": 6,
-      "estado": ""
+      "estado": "",
+      "imagen": "talleres/clown.png"
     },
     {
       "id": "t5",
-      "nombre": "Cerámica",
-      "categoria": "Arte",
+      "nombre": "Comprensión lectora",
+      "categoria": "Lectura",
       "profesor": "A. Luna",
       "horario": "Vie 3:00 pm",
-      "capacidad": 5,
-      "estado": "finalizado"
-    },
-    {
-      "id": "t6",
-      "nombre": "Coro infantil",
-      "categoria": "Música",
-      "profesor": "P. Salas",
-      "horario": "Sáb 10:00 am",
-      "capacidad": 12,
-      "estado": ""
+      "capacidad": 10,
+      "estado": "",
+      "imagen": "talleres/comprension-lectora.png"
     }
   ],
   "participantes": [
@@ -151,6 +147,30 @@
       "telefono": "987 654 311",
       "correo": "andres@correo.com",
       "emergencia": "Familiar de Andrés, 912 345 611"
+    },
+    {
+      "id": "p13",
+      "nombres": "Elena Chávez",
+      "edad": 14,
+      "telefono": "987 654 312",
+      "correo": "elena@correo.com",
+      "emergencia": "Familiar de Elena, 912 345 612"
+    },
+    {
+      "id": "p14",
+      "nombres": "Sebastián Cruz",
+      "edad": 15,
+      "telefono": "987 654 313",
+      "correo": "sebastian@correo.com",
+      "emergencia": "Familiar de Sebastián, 912 345 613"
+    },
+    {
+      "id": "p15",
+      "nombres": "Natalia Campos",
+      "edad": 12,
+      "telefono": "987 654 314",
+      "correo": "natalia@correo.com",
+      "emergencia": "Familiar de Natalia, 912 345 614"
     }
   ],
   "inscripciones": [
@@ -282,27 +302,33 @@
     },
     {
       "id": "i21",
-      "pid": "p10",
-      "tid": "t6",
-      "fecha": "2026-08-03"
+      "pid": "p13",
+      "tid": "t2",
+      "fecha": "2026-09-22"
     },
     {
       "id": "i22",
-      "pid": "p11",
-      "tid": "t6",
-      "fecha": "2026-08-24"
+      "pid": "p10",
+      "tid": "t4",
+      "fecha": "2026-09-22"
     },
     {
       "id": "i23",
-      "pid": "p12",
-      "tid": "t6",
-      "fecha": "2026-09-07"
+      "pid": "p11",
+      "tid": "t4",
+      "fecha": "2026-09-22"
     },
     {
       "id": "i24",
-      "pid": "p1",
-      "tid": "t6",
-      "fecha": "2026-09-21"
+      "pid": "p14",
+      "tid": "t5",
+      "fecha": "2026-09-22"
+    },
+    {
+      "id": "i25",
+      "pid": "p15",
+      "tid": "t5",
+      "fecha": "2026-09-22"
     }
   ],
   "asistencia": [

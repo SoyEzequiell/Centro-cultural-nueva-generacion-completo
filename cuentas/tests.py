@@ -28,6 +28,21 @@ class LoginTests(TestCase):
         r = self.client.post(reverse("login"), {"username": "ana", "password": CLAVE})
         self.assertRedirects(r, reverse("inicio"))
         self.assertContains(self.client.get(reverse("inicio")), "Talleres activos")
+        cuenta = self.client.get(reverse("mi_cuenta"))
+        self.assertIn("Mi cuenta", cuenta.content.decode().split("</header>", 1)[0])
+
+    def test_login_no_muestra_la_cabecera_publica(self):
+        response = self.client.get(reverse("login"))
+        self.assertNotContains(response, "public-header")
+        self.assertNotContains(response, "cc-header")
+        self.assertContains(response, 'src="/static/core/img/logo-nueva-generacion.png"')
+
+    def test_usuario_sin_rol_no_puede_entrar_al_sistema_del_personal(self):
+        User.objects.create_user("externo", password=CLAVE)
+        response = self.client.post(reverse("login"), {"username": "externo", "password": CLAVE})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Usuario o contraseña incorrectos.")
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_login_incorrecto_registra_intento(self):
         r = self.client.post(reverse("login"), {"username": "ana", "password": "mal"})

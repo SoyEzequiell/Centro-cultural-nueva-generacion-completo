@@ -1,0 +1,13 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Recuperar contraseña · {% endblock %}
+{% block contenido %}
+<div class="card mx-auto mt-4 cc-login"><div class="card-body p-4">
+  <h5>Recuperar contraseña</h5>
+  <p class="small text-secondary">Escribe el correo registrado en tu usuario. Si existe, te enviaremos un enlace válido por 2 horas.</p>
+  <form method="post" class="row g-2">{% csrf_token %}
+    {% include "components/_campos.html" with clase="col-12" %}
+    <div class="col-12"><button class="btn btn-primary w-100">Enviar enlace</button></div>
+  </form>
+  <div class="text-center mt-3"><a class="small" href="{% url 'login' %}">Volver al inicio de sesión</a></div>
+</div></div>
+{% endblock %}

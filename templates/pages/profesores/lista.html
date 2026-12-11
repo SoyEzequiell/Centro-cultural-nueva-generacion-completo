@@ -1,0 +1,28 @@
+{% extends "base_interno.html" %}
+{% block titulo %}Profesores · {% endblock %}
+{% block contenido %}
+<div class="row g-3">
+  {% for profesor in profesores %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <h6 class="cc-card-title">{{ profesor.get_full_name|default:profesor.username }}</h6>
+        <div class="small text-secondary">@{{ profesor.username }}</div>
+      </div>
+      <div class="card-body">
+        <div class="fw-semibold small mb-2">Talleres asignados</div>
+        <ul class="mb-0 ps-3">
+          {% for taller in profesor.talleres_a_cargo.all %}
+          <li class="mb-1">{{ taller.nombre }} <span class="text-secondary">· {{ taller.horario }}</span></li>
+          {% empty %}
+          <li class="text-secondary">Sin talleres asignados</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="card"><div class="card-body text-secondary p-5 text-center">No hay profesores activos registrados.</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
